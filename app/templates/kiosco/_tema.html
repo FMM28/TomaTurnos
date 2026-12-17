@@ -1,0 +1,12 @@
+{% macro estilo_tema(valores={}, imagenes={}) %}
+{{ '<style>'|safe }}
+:root {
+    {% for nombre, ruta in imagenes.items() %}
+    {{ nombre }}: url("{{ url_for('static', filename=ruta) }}");
+    {% endfor %}
+    {% for nombre, valor in valores.items() %}
+    {{ nombre }}: {{ valor }};
+    {% endfor %}
+}
+{{ '</style>'|safe }}
+{% endmacro %}

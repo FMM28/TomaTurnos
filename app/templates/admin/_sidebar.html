@@ -39,6 +39,11 @@
             <span class="label">Respaldos</span>
         </a>
 
+        <a href="{{ url_for('admin.temas') }}" class="menu-item">
+            <img class="icon" src="{{ url_for('static', filename='icons/theme.svg') }}" alt="">
+            <span class="label">Temas</span>
+        </a>
+
         <a href="{{ url_for('auth.logout') }}" class="menu-item logout">
             <img class="icon" src="{{ url_for('static', filename='icons/logout.svg') }}" alt="">
             <span class="label">Salir</span>

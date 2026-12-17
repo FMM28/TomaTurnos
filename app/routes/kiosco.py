@@ -1,18 +1,38 @@
-from flask import Blueprint, render_template,request, session, redirect, url_for, flash
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+
+from app.extensions import db, socketio
 from app.services.area_service import AreaService
-from app.services.tramite_service import TramiteService
+from app.services.impresion_service import ImpresionService
+from app.services.tema_visual_service import TemaVisualService
 from app.services.ticket_service import TicketService
 from app.services.ticket_tramite_service import TicketTramiteService
+from app.services.tramite_service import TramiteService
 from app.services.turno_service import TurnoService
-from app.services.impresion_service import ImpresionService
-from app.extensions import db,socketio
 
 kiosco_bp = Blueprint("kiosco", __name__, url_prefix="/kiosco")
+
+def _variantes_color(color):
+    """A partir de #RGB o #RRGGBB calcula el tono hover y el color del texto."""
+    if not color:
+        return None
+
+    h = color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+    hover = "#{:02x}{:02x}{:02x}".format(*(round(c * 0.75) for c in (r, g, b)))
+    # Texto oscuro sobre colores claros, blanco sobre colores oscuros
+    texto = "#212529" if (r * 299 + g * 587 + b * 114) / 1000 > 150 else "#ffffff"
+
+    return {"base": color, "hover": hover, "texto": texto}
+
 
 @kiosco_bp.route("/")
 def selector_area():
     areas = AreaService.get_all_areas()
-    return render_template("kiosco/selector_area.html", areas=areas)
+    cfg = TemaVisualService.get_config(prefijo="kiosco.area.")
+    return render_template("kiosco/selector_area.html", areas=areas, cfg=cfg)
 
 
 @kiosco_bp.route("/area/<int:id_area>")
@@ -21,7 +41,10 @@ def selector_tramite(id_area):
     areas = AreaService.get_all_areas()
     tramites = TramiteService.get_tramites_by_area(id_area)
     ticket = session.get("kiosk_ticket", {"tramites": []})
-    return render_template("kiosco/selector_tramite.html", area=area, tramites=tramites, ticket=ticket, areas=areas)
+    cfg = TemaVisualService.get_config(prefijo="kiosco.tramite.")
+    colores = _variantes_color(cfg.get("kiosco.tramite.color_principal"))
+    return render_template("kiosco/selector_tramite.html", area=area, tramites=tramites,
+                           ticket=ticket, areas=areas, cfg=cfg, colores=colores)
 
 
 @kiosco_bp.route("/ticket/add/<int:id_area>", methods=["POST"])

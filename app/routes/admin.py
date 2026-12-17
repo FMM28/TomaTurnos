@@ -25,6 +25,7 @@ from app.services.asignacion_service import AsignacionService
 from app.services.backup_service import BackupService
 from app.services.report_service import ReportService
 from app.services.suplente_service import SuplenteService
+from app.services.tema_visual_service import TemaVisualService
 from app.services.ticket_service import TicketService
 from app.services.ticket_tramite_service import TicketTramiteService
 from app.services.tramite_service import TramiteService
@@ -944,3 +945,158 @@ def generar_reporte():
         return redirect(url_for('admin.estadisticas'))
     
     
+@admin_bp.get("/temas")
+@login_required
+@role_required("admin")
+def temas():
+    """Vista para gestionar los temas de la aplicación"""
+    temas = TemaVisualService.get_all()
+    return render_template("admin/temas.html", temas=temas)
+
+
+@admin_bp.get("/temas/crear")
+@login_required
+@role_required("admin")
+def temas_crear():
+    """Vista para crear un nuevo tema"""
+    temas = TemaVisualService.get_all()
+    return render_template("admin/temas_crear.html", temas=temas)
+
+
+@admin_bp.post("/temas/crear")
+@login_required
+@role_required("admin")
+def temas_crear_post():
+    """Vista para crear un nuevo tema"""
+    nombre = request.form.get("nombre")
+    descripcion = request.form.get("descripcion")
+    copiar_de = request.form.get("copiar_de", type=int) or None
+    
+    tema, error = TemaVisualService.crear_tema(nombre, descripcion, copiar_de)
+    
+    if error:
+        flash(error, "error")
+        return redirect(url_for("admin.temas_crear"))
+    
+    flash("Tema creado exitosamente", "success")
+    return redirect(url_for("admin.temas_editar", id_tema=tema.id_tema))
+
+
+ESTILOS_KIOSCO = {
+    "kiosco.area.banner": {"etiqueta": "Selector de área: banner", "tipo": "imagen"},
+    "kiosco.area.banner_fondo": {"etiqueta": "Selector de área: fondo del banner", "tipo": "color", "defecto": "#3a3a3a"},
+    "kiosco.area.fondo": {"etiqueta": "Selector de área: fondo", "tipo": "fondo", "defecto": "#f5f5f5"},
+    "kiosco.tramite.fondo": {"etiqueta": "Selector de trámite: fondo", "tipo": "fondo", "defecto": "#f8f9fa"},
+    "kiosco.tramite.color_principal": {"etiqueta": "Selector de trámite: color principal", "tipo": "color", "defecto": "#982e1b"},
+}
+
+@admin_bp.get("/temas/editar/<int:id_tema>")
+@login_required
+@role_required("admin")
+def temas_editar(id_tema):
+    """Vista para editar un tema existente"""
+    tema = TemaVisualService.get_by_id(id_tema)
+
+    if not tema:
+        flash("Tema no encontrado", "error")
+        return redirect(url_for("admin.temas"))
+
+    valores = {v.clave: v.valor for v in TemaVisualService.get_valores(id_tema)}
+
+    return render_template("admin/temas_editar.html", tema=tema,
+                           estilos=ESTILOS_KIOSCO, valores=valores)
+
+
+@admin_bp.post("/temas/editar/<int:id_tema>")
+@login_required
+@role_required("admin")
+def temas_editar_post(id_tema):
+    """Vista para editar un tema existente"""
+    nombre = request.form.get("nombre")
+    descripcion = request.form.get("descripcion")
+    
+    _, error = TemaVisualService.actualizar_tema(id_tema, nombre, descripcion)
+    
+    if error:
+        flash(error, "error")
+        return redirect(url_for("admin.temas_editar", id_tema=id_tema))
+    
+    flash("Tema actualizado exitosamente", "success")
+    return redirect(url_for("admin.temas_editar", id_tema=id_tema))
+
+
+@admin_bp.post("/temas/editar/<int:id_tema>/estilos")
+@login_required
+@role_required("admin")
+def temas_estilos_post(id_tema):
+    """Guarda o restablece los estilos que cambiaron"""
+    quitar = request.form.getlist("quitar")
+    errores = []
+    cambios = 0
+
+    for clave, estilo in ESTILOS_KIOSCO.items():
+        tipo = estilo["tipo"]
+        if tipo == "fondo":
+            tipo = request.form.get(f"tipo_{clave}", "imagen")
+
+        if clave in quitar:
+            _, error = TemaVisualService.quitar_valor(id_tema, clave)
+
+        elif tipo == "color":
+            campo = f"color_{clave}" if estilo["tipo"] == "fondo" else clave
+            color = request.form.get(campo)
+            if not color or color == request.form.get(f"original_{clave}"):
+                continue
+            _, error = TemaVisualService.set_color(id_tema, clave, color)
+
+        else:
+            archivo = request.files.get(clave)
+            if not archivo or not archivo.filename:
+                continue
+            _, error = TemaVisualService.set_image(
+                id_tema, clave, archivo, ancho=2560, alto=2560, modo="contain",
+            )
+
+        if error:
+            errores.append(f"{estilo['etiqueta']}: {error}")
+        else:
+            cambios += 1
+
+    for error in errores:
+        flash(error, "error")
+    if cambios:
+        flash("Estilos guardados", "success")
+    elif not errores:
+        flash("No hay cambios que guardar", "info")
+
+    return redirect(url_for("admin.temas_editar", id_tema=id_tema))
+
+
+@admin_bp.post("/temas/activar/<int:id_tema>")
+@login_required
+@role_required("admin")
+def temas_activar(id_tema):
+    """Activa un tema visual"""
+    _, error = TemaVisualService.activar_tema(id_tema)
+    
+    if error:
+        flash(error, "error")
+    else:
+        flash("Tema activado exitosamente", "success")
+    
+    return redirect(url_for("admin.temas"))
+
+
+@admin_bp.post("/temas/eliminar/<int:id_tema>")
+@login_required
+@role_required("admin")
+def temas_eliminar(id_tema):
+    """Elimina un tema visual"""
+    _, error = TemaVisualService.eliminar_tema(id_tema)
+    
+    if error:
+        flash(error, "error")
+    else:
+        flash("Tema eliminado exitosamente", "success")
+    
+    return redirect(url_for("admin.temas"))

@@ -1,5 +1,28 @@
 {% extends "kiosco/base.html" %}
 
+{% block tema %}
+    {% from "kiosco/_tema.html" import estilo_tema %}
+    {% set valores = {} %}
+    {% set imagenes = {} %}
+
+    {% if cfg.get('kiosco.area.banner') %}
+        {% set _ = imagenes.update({'--banner-imagen': cfg['kiosco.area.banner']}) %}
+    {% endif %}
+
+    {% if cfg.get('kiosco.area.banner_fondo') %}
+        {% set _ = valores.update({'--banner-fondo': cfg['kiosco.area.banner_fondo']}) %}
+    {% endif %}
+
+    {% set fondo = cfg.get('kiosco.area.fondo') %}
+    {% if fondo and fondo.startswith('#') %}
+        {% set _ = valores.update({'--area-fondo': 'none', '--area-fondo-color': fondo}) %}
+    {% elif fondo %}
+        {% set _ = imagenes.update({'--area-fondo': fondo}) %}
+    {% endif %}
+
+    {{ estilo_tema(valores, imagenes) }}
+{% endblock %}
+
 {% block content %}
 
 <div class="areas-container">
