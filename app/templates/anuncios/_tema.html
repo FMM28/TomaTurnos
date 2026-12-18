@@ -1,0 +1,22 @@
+{% macro estilo_pantalla(cfg) %}
+{% set banner_fondo = cfg.get('pantalla.banner_fondo') %}
+{% set fondo = cfg.get('pantalla.fondo') %}
+{% if banner_fondo or fondo %}
+<style>
+:root {
+    {% if banner_fondo %}
+    --pantalla-banner-fondo: {{ banner_fondo }};
+    {% endif %}
+    {% if fondo %}
+        {% if fondo.startswith('#') %}
+    --pantalla-fondo-color: {{ fondo }};
+        {% else %}
+    --pantalla-fondo-imagen: url("{{ url_for('static', filename=fondo) }}");
+        {% endif %}
+    /* Paneles translúcidos para que se vea el fondo (0 = transparente, 1 = blanco) */
+    --pantalla-panel-fondo: rgba(255, 255, 255, 0.6);
+    {% endif %}
+}
+</style>
+{% endif %}
+{% endmacro %}

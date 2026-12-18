@@ -6,77 +6,12 @@
 
 {% block title %}{{ page_title }} - {{ tema.nombre }}{% endblock %}
 
-{% block content %}
-<div class="form-page tema-edit-page">
-    <div class="page-header">
-        <div>
-            <h1 class="page-title">{{ page_title }}</h1>
-            <p class="page-subtitle">
-                Tema: <strong>{{ tema.nombre }}</strong>
-            </p>
-        </div>
-    </div>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flash-messages">
-                {% for category, message in messages %}
-                    <div class="flash flash-{{ category }}">{{ message }}</div>
-                {% endfor %}
-            </div>
-        {% endif %}
-    {% endwith %}
-
-    <!-- Datos Generales -->
-    <div class="form-card">
-        <div class="card-header">
-            <h3 class="section-title">Datos generales</h3>
-            <p class="card-description">Información básica del tema</p>
-        </div>
-
-        <form method="POST" action="{{ url_for('admin.temas_editar_post', id_tema=tema.id_tema) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-            <div class="form-group">
-                <label class="form-label" for="nombre">Nombre del tema</label>
-                <input type="text" 
-                       id="nombre" 
-                       name="nombre" 
-                       class="form-input"
-                       value="{{ tema.nombre }}" 
-                       placeholder="Ej: Tema corporativo"
-                       required>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="descripcion">Descripción</label>
-                <textarea id="descripcion" 
-                          name="descripcion" 
-                          class="form-textarea" 
-                          rows="3"
-                          placeholder="Describe brevemente este tema...">{{ tema.descripcion or '' }}</textarea>
-            </div>
-
-            <div class="form-actions">
-                <button type="submit" class="btn-primary">
-                    {{ submit_text }}
-                </button>
-                <a href="{{ cancel_url }}" class="btn-secondary">
-                    Cancelar
-                </a>
-            </div>
-        </form>
-    </div>
-
-    <!-- Secciones customizables (desplegables) -->
-    <div class="customizable-sections">
-
-        <!-- Estilos del Kiosco -->
+{% macro seccion_estilos(titulo, descripcion, estilos, action, valores) %}
         <details class="custom-section styles-section">
             <summary class="custom-section-toggle">
                 <div class="toggle-info">
-                    <h3 class="toggle-title">Estilos del kiosco</h3>
-                    <p class="toggle-description">Personaliza la apariencia visual del kiosco</p>
+                    <h3 class="toggle-title">{{ titulo }}</h3>
+                    <p class="toggle-description">{{ descripcion }}</p>
                 </div>
                 <span class="toggle-chevron">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -87,7 +22,7 @@
 
             <div class="custom-section-content">
                 <form method="POST"
-                      action="{{ url_for('admin.temas_estilos_post', id_tema=tema.id_tema) }}"
+                      action="{{ action }}"
                       enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -194,8 +129,81 @@
                 </form>
             </div>
         </details>
+{% endmacro %}
 
-        <!-- Aquí se podrán agregar más secciones customizables en el futuro -->
+{% block content %}
+<div class="form-page tema-edit-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">{{ page_title }}</h1>
+            <p class="page-subtitle">
+                Tema: <strong>{{ tema.nombre }}</strong>
+            </p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Datos Generales -->
+    <div class="form-card">
+        <div class="card-header">
+            <h3 class="section-title">Datos generales</h3>
+            <p class="card-description">Información básica del tema</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin.temas_editar_post', id_tema=tema.id_tema) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="nombre">Nombre del tema</label>
+                <input type="text" 
+                       id="nombre" 
+                       name="nombre" 
+                       class="form-input"
+                       value="{{ tema.nombre }}" 
+                       placeholder="Ej: Tema corporativo"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <textarea id="descripcion" 
+                          name="descripcion" 
+                          class="form-textarea" 
+                          rows="3"
+                          placeholder="Describe brevemente este tema...">{{ tema.descripcion or '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    {{ submit_text }}
+                </button>
+                <a href="{{ cancel_url }}" class="btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Secciones customizables (desplegables) -->
+    <div class="customizable-sections">
+
+        {{ seccion_estilos(
+            'Estilos del kiosco', 'Personaliza la apariencia visual del kiosco',
+            estilos_kiosco, url_for('admin.temas_estilos_post', id_tema=tema.id_tema), valores) }}
+
+        {{ seccion_estilos(
+            'Estilos de pantalla', 'Personaliza la apariencia de la pantalla de turnos',
+            estilos_pantalla, url_for('admin.temas_pantalla_post', id_tema=tema.id_tema), valores) }}
+
         {#
         <details class="custom-section another-section">
             <summary class="custom-section-toggle">

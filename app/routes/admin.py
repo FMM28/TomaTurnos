@@ -990,6 +990,12 @@ ESTILOS_KIOSCO = {
     "kiosco.tramite.color_principal": {"etiqueta": "Selector de trámite: color principal", "tipo": "color", "defecto": "#982e1b"},
 }
 
+ESTILOS_PANTALLA = {
+    "pantalla.banner": {"etiqueta": "Banner", "tipo": "imagen"},
+    "pantalla.banner_fondo": {"etiqueta": "Fondo del banner", "tipo": "color", "defecto": "#3a3a3a"},
+    "pantalla.fondo": {"etiqueta": "Fondo general", "tipo": "fondo", "defecto": "#f5f5f5"},
+}
+
 @admin_bp.get("/temas/editar/<int:id_tema>")
 @login_required
 @role_required("admin")
@@ -1004,7 +1010,9 @@ def temas_editar(id_tema):
     valores = {v.clave: v.valor for v in TemaVisualService.get_valores(id_tema)}
 
     return render_template("admin/temas_editar.html", tema=tema,
-                           estilos=ESTILOS_KIOSCO, valores=valores)
+                           estilos_kiosco=ESTILOS_KIOSCO,
+                           estilos_pantalla=ESTILOS_PANTALLA,
+                           valores=valores)
 
 
 @admin_bp.post("/temas/editar/<int:id_tema>")
@@ -1025,16 +1033,13 @@ def temas_editar_post(id_tema):
     return redirect(url_for("admin.temas_editar", id_tema=id_tema))
 
 
-@admin_bp.post("/temas/editar/<int:id_tema>/estilos")
-@login_required
-@role_required("admin")
-def temas_estilos_post(id_tema):
+def _guardar_estilos(id_tema, estilos):
     """Guarda o restablece los estilos que cambiaron"""
     quitar = request.form.getlist("quitar")
     errores = []
     cambios = 0
 
-    for clave, estilo in ESTILOS_KIOSCO.items():
+    for clave, estilo in estilos.items():
         tipo = estilo["tipo"]
         if tipo == "fondo":
             tipo = request.form.get(f"tipo_{clave}", "imagen")
@@ -1070,6 +1075,20 @@ def temas_estilos_post(id_tema):
         flash("No hay cambios que guardar", "info")
 
     return redirect(url_for("admin.temas_editar", id_tema=id_tema))
+
+
+@admin_bp.post("/temas/editar/<int:id_tema>/estilos")
+@login_required
+@role_required("admin")
+def temas_estilos_post(id_tema):
+    return _guardar_estilos(id_tema, ESTILOS_KIOSCO)
+
+
+@admin_bp.post("/temas/editar/<int:id_tema>/estilos-pantalla")
+@login_required
+@role_required("admin")
+def temas_pantalla_post(id_tema):
+    return _guardar_estilos(id_tema, ESTILOS_PANTALLA)
 
 
 @admin_bp.post("/temas/activar/<int:id_tema>")
