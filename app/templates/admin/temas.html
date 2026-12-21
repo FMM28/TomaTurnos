@@ -5,7 +5,7 @@
 {% block table_title %}Lista de Temas{% endblock %}
 
 {% block table_actions %}
-    <a href="{{ url_for('admin.temas_crear') }}" class="btn-create">+ Nuevo Tema</a>
+    <a href="{{ url_for('admin.temas.crear') }}" class="btn-create">+ Nuevo Tema</a>
 {% endblock %}
 
 {% block table_columns %}
@@ -26,15 +26,15 @@
             <td>{{ 'Activo' if tema.activo else 'Inactivo' }}</td>
             <td>
                 <div class="actions-cell">
-                    <a href="{{ url_for('admin.temas_editar', id_tema=tema.id_tema) }}" class="btn-edit">Editar</a>
+                    <a href="{{ url_for('admin.temas.editar', id_tema=tema.id_tema) }}" class="btn-edit">Editar</a>
 
                     {% if not tema.activo %}
-                        <form method="POST" action="{{ url_for('admin.temas_activar', id_tema=tema.id_tema) }}">
+                        <form method="POST" action="{{ url_for('admin.temas.activar', id_tema=tema.id_tema) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn-assign">Activar</button>
                         </form>
 
-                        <form method="POST" action="{{ url_for('admin.temas_eliminar', id_tema=tema.id_tema) }}" class="delete-form" onsubmit="return confirm('¿Estás seguro de eliminar este tema?');">
+                        <form method="POST" action="{{ url_for('admin.temas.eliminar', id_tema=tema.id_tema) }}" class="delete-form" onsubmit="return confirm('¿Estás seguro de eliminar este tema?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn-delete">Eliminar</button>
                         </form>

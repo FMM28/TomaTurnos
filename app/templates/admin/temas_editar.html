@@ -2,7 +2,7 @@
 
 {% set page_title = 'Editar tema' %}
 {% set submit_text = 'Guardar cambios' %}
-{% set cancel_url = url_for('admin.temas') %}
+{% set cancel_url = url_for('admin.temas.listar') %}
 
 {% block title %}{{ page_title }} - {{ tema.nombre }}{% endblock %}
 
@@ -159,7 +159,7 @@
             <p class="card-description">Información básica del tema</p>
         </div>
 
-        <form method="POST" action="{{ url_for('admin.temas_editar_post', id_tema=tema.id_tema) }}">
+        <form method="POST" action="{{ url_for('admin.temas.editar_post', id_tema=tema.id_tema) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="form-group">
@@ -198,11 +198,11 @@
 
         {{ seccion_estilos(
             'Estilos del kiosco', 'Personaliza la apariencia visual del kiosco',
-            estilos_kiosco, url_for('admin.temas_estilos_post', id_tema=tema.id_tema), valores) }}
+            estilos_kiosco, url_for('admin.temas.guardar_estilos_kiosco', id_tema=tema.id_tema), valores) }}
 
         {{ seccion_estilos(
             'Estilos de pantalla', 'Personaliza la apariencia de la pantalla de turnos',
-            estilos_pantalla, url_for('admin.temas_pantalla_post', id_tema=tema.id_tema), valores) }}
+            estilos_pantalla, url_for('admin.temas.guardar_estilos_pantalla', id_tema=tema.id_tema), valores) }}
 
         {#
         <details class="custom-section another-section">

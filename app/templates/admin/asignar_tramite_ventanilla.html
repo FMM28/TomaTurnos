@@ -11,7 +11,7 @@
             Ventanilla: <strong>{{ ventanilla.name }}</strong>
         </p>
         <div class="header-actions">
-            <a href="{{ url_for('admin.ventanillas') }}" class="btn-secondary">
+            <a href="{{ url_for('admin.ventanillas.listar') }}" class="btn-secondary">
                 ← Volver a Ventanillas
             </a>
         </div>
@@ -38,7 +38,7 @@
                 </div>
 
                 <form method="POST"
-                      action="{{ url_for('admin.desasignar_tramite_ventanilla',
+                      action="{{ url_for('admin.ventanillas.desasignar_tramite',
                                          id_ventanilla=ventanilla.id_ventanilla,
                                          id_tramite=tramite.id_tramite) }}"
                       onsubmit="return confirm('¿Desea desasignar este trámite?');">
@@ -65,7 +65,7 @@
                 </div>
 
                 <form method="POST"
-                      action="{{ url_for('admin.asignar_tramite_ventanilla',
+                      action="{{ url_for('admin.ventanillas.asignar_tramite',
                                          id_ventanilla=ventanilla.id_ventanilla,
                                          id_tramite=tramite.id_tramite) }}">
                     <input type="hidden" name="next" value="{{ request.path }}">
@@ -94,12 +94,12 @@
 
                 <button type="button"
                         class="btn-reassign"
-                        onclick="confirmarReasignacion(
-                            '{{ tramite.id_tramite }}',
-                            '{{ tramite.name }}',
-                            '{{ tramite.ventanilla.name }}',
-                            '{{ ventanilla.name }}'
-                        )">
+                        onclick='confirmarReasignacion(
+                            {{ tramite.id_tramite|tojson }},
+                            {{ tramite.name|tojson }},
+                            {{ tramite.ventanilla.name|tojson }},
+                            {{ ventanilla.name|tojson }}
+                        )'>
                     Reasignar
                 </button>
             </div>
@@ -138,7 +138,7 @@ function confirmarReasignacion(idTramite, nombre, ventanillaActual, ventanillaNu
         `¿Desea reasignarlo a "${ventanillaNueva}"?`;
 
     form.action =
-        "{{ url_for('admin.asignar_tramite_ventanilla',id_ventanilla=ventanilla.id_ventanilla,id_tramite=0) }}".replace('/0', '/' + idTramite);
+        "{{ url_for('admin.ventanillas.asignar_tramite',id_ventanilla=ventanilla.id_ventanilla,id_tramite=0) }}".replace('/0', '/' + idTramite);
 
     modal.style.display = 'block';
 }

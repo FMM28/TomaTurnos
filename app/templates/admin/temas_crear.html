@@ -1,7 +1,7 @@
 {% extends "admin/base_admin.html" %}
 
 {% set page_title = 'Nuevo tema' %}
-{% set cancel_url = url_for('admin.temas') %}
+{% set cancel_url = url_for('admin.temas.listar') %}
 
 {% block title %}{{ page_title }}{% endblock %}
 
@@ -22,30 +22,30 @@
     {% endwith %}
 
     <div class="form-card">
-        <form method="POST" action="{{ url_for('admin.temas_crear_post') }}">
+        <form method="POST" action="{{ url_for('admin.temas.crear_post') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="form-group">
                 <label class="form-label" for="nombre">Nombre</label>
-                <input type="text" 
-                       id="nombre" 
-                       name="nombre" 
-                       class="form-input" 
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       class="form-input"
                        required>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="descripcion">Descripción</label>
-                <textarea id="descripcion" 
-                          name="descripcion" 
-                          class="form-input" 
+                <textarea id="descripcion"
+                          name="descripcion"
+                          class="form-input"
                           rows="3"></textarea>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="copiar_de">Copiar estilos de</label>
-                <select id="copiar_de" 
-                        name="copiar_de" 
+                <select id="copiar_de"
+                        name="copiar_de"
                         class="form-input">
                     <option value="">No copiar</option>
                     {% for tema in temas %}
