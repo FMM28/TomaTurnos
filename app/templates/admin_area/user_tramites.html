@@ -17,7 +17,7 @@ Trámites de {{ usuario.nombre }} {{ usuario.ap_paterno }}
         </div>
 
         <div class="header-actions">
-            <a href="{{ url_for('admin_area.users') }}" class="btn-secondary">
+            <a href="{{ url_for('admin_area.users.index') }}" class="btn-secondary">
                 ← Volver a Usuarios
             </a>
         </div>
@@ -45,14 +45,14 @@ Trámites de {{ usuario.nombre }} {{ usuario.ap_paterno }}
 
                 <form method="POST"
                       action="{{ url_for(
-                          'admin_area.desasignar_usuario_tramite',
+                          'admin_area.tramites.desasignar_usuario',
                           id_usuario=usuario.id_usuario,
                           id_tramite=tramite.id_tramite
                       ) }}"
                       onsubmit="return confirm('¿Desea desasignar este trámite?');">
 
                     <input type="hidden" name="next"
-                           value="{{ url_for('admin_area.tramites_usuario', id_usuario=usuario.id_usuario) }}">
+                           value="{{ url_for('admin_area.users.tramites', id_usuario=usuario.id_usuario) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <button type="submit" class="btn-unassign">
@@ -78,13 +78,13 @@ Trámites de {{ usuario.nombre }} {{ usuario.ap_paterno }}
 
                 <form method="POST"
                       action="{{ url_for(
-                          'admin_area.asignar_usuario_tramite_post',
+                          'admin_area.tramites.asignar_usuario',
                           id_tramite=tramite.id_tramite,
                           id_usuario=usuario.id_usuario
                       ) }}">
 
                     <input type="hidden" name="next"
-                           value="{{ url_for('admin_area.tramites_usuario', id_usuario=usuario.id_usuario) }}">
+                           value="{{ url_for('admin_area.users.tramites', id_usuario=usuario.id_usuario) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <button type="submit" class="btn-assign">

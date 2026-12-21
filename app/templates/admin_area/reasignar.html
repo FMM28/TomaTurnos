@@ -18,7 +18,7 @@
         </p>
 
         <form method="POST"
-              action="{{ url_for('admin_area.reasignar_ticket_post', id_ticket_tramite=ticket.id_ticket_tramite) }}"
+              action="{{ url_for('admin_area.tickets.reasignar_post', id_ticket_tramite=ticket.id_ticket_tramite) }}"
               id="reasignarForm">
 
             <input type="hidden" name="id_tramite_nuevo" id="modalIdTramite">
@@ -67,7 +67,7 @@
 
     <aside class="tramites-sidebar">
         <div class="back">
-            <a href="{{ url_for('admin_area.tickets') }}" class="btn-back"> ← Regresar</a>
+            <a href="{{ url_for('admin_area.tickets.index') }}" class="btn-back"> ← Regresar</a>
         </div>
 
         <section class="sidebar-section">
@@ -76,7 +76,7 @@
             <div class="sidebar-areas">
                 {% for area_idx in areas %}
                 <a href="{{ url_for(
-                        'admin_area.reasignar_ticket',
+                        'admin_area.tickets.reasignar',
                         id_area=area_idx.id_area,
                         id_ticket_tramite=ticket.id_ticket_tramite
                     ) }}"
