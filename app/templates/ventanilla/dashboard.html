@@ -8,7 +8,7 @@
     <div class="modal">
         <h3>Finalizar trámite</h3>
 
-        <form method="POST" action="{{ url_for('ventanilla.finalizar') }}">
+        <form method="POST" action="{{ url_for('ventanilla.atencion.finalizar') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="descripcion">Observaciones:</label>
 
@@ -36,7 +36,7 @@
     <div class="modal">
         <h3>Cancelar trámite</h3>
 
-        <form method="POST" action="{{ url_for('ventanilla.cancelar') }}">
+        <form method="POST" action="{{ url_for('ventanilla.atencion.cancelar') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="motivo_cancelacion">Motivo de cancelación:</label>
 
@@ -93,7 +93,7 @@
         </p>
 
         <div class="modal-acciones">
-            <form method="POST" action="{{ url_for('ventanilla.llamar_asignado') }}">
+            <form method="POST" action="{{ url_for('ventanilla.llamar.asignado') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-success btn-lg">
                     Llamar ahora
@@ -154,7 +154,7 @@
             {% endfor %}
         </ul>
 
-        <form method="POST" action="{{ url_for('ventanilla.llamar_siguiente') }}">
+        <form method="POST" action="{{ url_for('ventanilla.llamar.siguiente') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button
                 id="btn-llamar"
@@ -176,7 +176,7 @@
 
         <div class="turno-tiempo"
             id="turno-tiempo"
-            data-inicio="{{ turno_actual.hora_inicio }}">
+            data-inicio="{{ turno_actual.hora_inicio.isoformat() if turno_actual.hora_inicio else '' }}">
             Tiempo transcurrido: <span id="tiempo-atencion">00:00</span>
         </div>
 
@@ -223,13 +223,12 @@
         </div>
 
         <div class="acciones">
-            <form method="POST" action="{{ url_for('ventanilla.rellamar') }}">
+            <form method="POST" action="{{ url_for('ventanilla.llamar.rellamar') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="btn">Volver a llamar</button>
             </form>
 
-            <form method="GET" action="{{ url_for('ventanilla.reasignar_ticket_view') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <form method="GET" action="{{ url_for('ventanilla.reasignar.index') }}">
                 <button class="btn">Reasignar</button>
             </form>
 
@@ -251,7 +250,7 @@
             <li class="item estado-{{ h.estado }}">
                 <div class="top">
                     <span class="turno">Turno {{ h.turno }}</span>
-                    <span class="hora">{{ h.hora_inicio or "—" }} - {{ h.hora_fin }}</span>
+                    <span class="hora">{{ h.hora_inicio or "—" }} - {{ h.hora_fin or "—" }}</span>
                 </div>
                 <div class="tramite">{{ h.tramite }}</div>
                 <div class="estado">{{ h.estado | capitalize }}</div>
@@ -293,41 +292,41 @@ socket.on("ticket_asignado", (data) => {
     mostrarModalAsignado(data);
 });
 
+function crearElemento(etiqueta, texto, clase) {
+    const el = document.createElement(etiqueta);
+    el.textContent = texto;
+    if (clase) el.className = clase;
+    return el;
+}
+
 function actualizarCola() {
-    fetch("/ventanilla/cola")
-        .then(r => r.json())
+    fetch("{{ url_for('ventanilla.dashboard.cola') }}")
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
         .then(data => {
             const lista = document.querySelector(".cola-lista");
             const contador = document.querySelector(".cola-contador");
-            const btn = document.getElementById("btn-llamar");
-            const turnoActivo = document.getElementById("turno-actual");
+            const cola = data.cola || [];
 
-            lista.innerHTML = "";
-
-            if (!data.cola || data.cola.length === 0) {
-                lista.innerHTML = "<li class='vacio'>Sin turnos</li>";
-                contador.textContent = "0 personas";
-                if (btn) {
-                    btn.disabled = turnoActivo || data.cola.length === 0;
-                }
-                return;
-            }
-
-            data.cola.forEach(tt => {
+            const items = cola.map(tt => {
                 const li = document.createElement("li");
-                li.innerHTML = `
-                    <strong>${tt.ticket}</strong>
-                    <span class="tramite">${tt.tramite}</span>
-                    <span class="badge badge-estado">${tt.estado}</span>
-                `;
-                lista.appendChild(li);
+                li.append(
+                    crearElemento("strong", tt.ticket), " ",
+                    crearElemento("span", tt.tramite, "tramite"), " ",
+                    crearElemento("span", tt.estado, "badge badge-estado")
+                );
+                return li;
             });
 
-            contador.textContent = `${data.total} personas`;
-
-            if (btn) {
-                btn.disabled = turnoActivo || data.cola.length === 0;
+            if (items.length === 0) {
+                items.push(crearElemento("li", "Sin turnos", "vacio"));
             }
+
+            lista.replaceChildren(...items);
+            contador.textContent = `${cola.length} personas`;
+            revalidarBotonLlamar();
         })
         .catch(err => console.error("Error actualizando cola:", err));
 }
@@ -360,19 +359,10 @@ function revalidarBotonLlamar() {
     const colaItems = document.querySelectorAll(".cola-lista li:not(.vacio)");
     const hayElementosEnCola = colaItems.length > 0;
 
-    btn.disabled = turnoActivo || !hayElementosEnCola;
+    btn.disabled = Boolean(turnoActivo) || !hayElementosEnCola;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    const turnoActivo = document.getElementById("turno-actual");
-    const btn = document.getElementById("btn-llamar");
-
-    if (turnoActivo && btn) {
-        btn.disabled = true;
-    }
-
-    actualizarCola();
-});
+document.addEventListener("DOMContentLoaded", actualizarCola);
 </script>
 
 <script>
