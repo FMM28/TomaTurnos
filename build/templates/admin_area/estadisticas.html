@@ -22,7 +22,7 @@
         {% endif %}
     {% endwith %}
 
-    <form method="POST" action="{{ url_for('admin_area.generar_reporte') }}" class="report-form" id="reportForm">
+    <form method="POST" action="{{ url_for('admin_area.estadisticas.generar') }}" class="report-form" id="reportForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-section">
@@ -36,7 +36,7 @@
                             id="fecha_inicio"
                             name="fecha_inicio"
                             value="{{ fecha_inicio }}"
-                            max="{{ fecha_inicio }}"
+                            max="{{ fecha_fin }}"
                             required>
                     </div>
                     <span class="help-text">Primer día del periodo a analizar</span>
@@ -232,4 +232,4 @@
 </div>
 
 <script src="{{ url_for('static', filename='js/estadisticas_admin_area.js') }}"></script>
-{% endblock %}
+{% endblock %}

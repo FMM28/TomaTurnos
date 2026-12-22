@@ -123,18 +123,35 @@ if ($Only -contains "Rutas") {
     if (-not (Test-Path $RoutesDir -PathType Container)) {
         throw "No existe el directorio: $RoutesDir"
     }
-    # Todos los archivos de rutas de primer nivel, excepto __init__.py
-    $RouteFiles = Get-ChildItem -Path $RoutesDir -Filter "*.py" -File |
-        Where-Object { $_.BaseName -ne "__init__" }
+
+    $RoutesRoot = (Get-Item -LiteralPath $RoutesDir).FullName.TrimEnd('\', '/')
+    $RoutesOut  = Join-Path $OutputDir "routes"
+
+    if (-not (Test-Path (Join-Path $RoutesRoot "__init__.py") -PathType Leaf)) {
+        throw "No se encontró el archivo a copiar: $(Join-Path $RoutesRoot '__init__.py')"
+    }
+
+    $RouteFiles = Get-ChildItem -LiteralPath $RoutesRoot -Filter "*.py" -Recurse -File |
+        Where-Object { $_.FullName -notmatch '[\\/]__pycache__[\\/]' }
 
     foreach ($RouteFile in $RouteFiles) {
-        $Jobs += [pscustomobject]@{
-            Category = "Rutas"
-            File     = $RouteFile
-            OutDir   = Join-Path $OutputDir "routes"
+        $RelativeDir = $RouteFile.DirectoryName.Substring($RoutesRoot.Length).TrimStart('\', '/')
+        $RouteOutDir = if ($RelativeDir) { Join-Path $RoutesOut $RelativeDir } else { $RoutesOut }
+
+        if ($RouteFile.BaseName -eq "__init__") {
+            Add-CopyFile "Rutas" $RouteFile.FullName $RouteOutDir
+        }
+        else {
+            if (-not (Test-Path (Join-Path $RouteFile.DirectoryName "__init__.py") -PathType Leaf)) {
+                Write-Warning "Falta __init__.py en: $($RouteFile.DirectoryName)"
+            }
+            $Jobs += [pscustomobject]@{
+                Category = "Rutas"
+                File     = $RouteFile
+                OutDir   = $RouteOutDir
+            }
         }
     }
-    Add-CopyFile "Rutas" (Join-Path $RoutesDir "__init__.py") (Join-Path $OutputDir "routes")
 }
 
 if ($Only -contains "Auth") {
@@ -192,7 +209,7 @@ if ($Only -contains "Sockets") {
 }
 
 if ($Only -contains "Estaticos") {
-    foreach ($Sub in @("css", "icons", "img", "js", "sounds")) {
+    foreach ($Sub in @("css", "icons", "js", "sounds")) {
         Add-CopyDir "Estaticos" (Join-Path $StaticDir $Sub) (Join-Path $OutputDir "static\$Sub")
     }
 }

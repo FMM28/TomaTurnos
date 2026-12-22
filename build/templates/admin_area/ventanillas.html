@@ -3,13 +3,13 @@
 {% set page_title = "Gestión de Ventanillas" %}
 
 {% block header_actions %}
-    <a href="{{ url_for('admin_area.tramites') }}" class="btn-secondary">← Volver a Trámites</a>
+    <a href="{{ url_for('admin_area.tramites.index') }}" class="btn-secondary">← Volver a Trámites</a>
 {% endblock %}
 
 {% block table_title %}Lista de Ventanillas{% endblock %}
 
 {% block table_actions %}
-    <a href="{{ url_for('admin_area.create_ventanilla') }}" class="btn-create">+ Nueva Ventanilla</a>
+    <a href="{{ url_for('admin_area.ventanillas.create') }}" class="btn-create">+ Nueva Ventanilla</a>
 {% endblock %}
 
 {% block table_columns %}
@@ -26,9 +26,9 @@
             <td><strong>{{ ventanilla.name }}</strong></td>
             <td>
                 <div class="actions-cell">
-                    <a href="{{ url_for('admin_area.ventanilla_tramites', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-view">Trámites</a>
-                    <a href="{{ url_for('admin_area.edit_ventanilla', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-edit">Editar</a>
-                    <form method="POST" action="{{ url_for('admin_area.delete_ventanilla', id_ventanilla=ventanilla.id_ventanilla) }}" class="delete-form" onsubmit="return confirm('¿Está seguro de eliminar esta ventanilla?');">
+                    <a href="{{ url_for('admin_area.ventanillas.tramites', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-view">Trámites</a>
+                    <a href="{{ url_for('admin_area.ventanillas.edit', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-edit">Editar</a>
+                    <form method="POST" action="{{ url_for('admin_area.ventanillas.delete', id_ventanilla=ventanilla.id_ventanilla) }}" class="delete-form" onsubmit="return confirm('¿Está seguro de eliminar esta ventanilla?');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete">Eliminar</button>
                     </form>
@@ -38,7 +38,7 @@
         {% endfor %}
     {% else %}
         <tr>
-            <td colspan="5" class="empty-state">No hay ventanillas registradas</td>
+            <td colspan="3" class="empty-state">No hay ventanillas registradas</td>
         </tr>
     {% endif %}
 {% endblock %}

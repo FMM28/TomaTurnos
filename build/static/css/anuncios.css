@@ -6,7 +6,11 @@
 }
 
 body {
-    background-color: #f4f4f4;
+    background-color: var(--pantalla-fondo-color, #f4f4f4);
+    background-image: var(--pantalla-fondo-imagen, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     color: #2d2d2d;
     line-height: 1.6;
     overflow: hidden;
@@ -26,7 +30,7 @@ body {
 .header-logo {
     width: 100%;
     height: 17vh;
-    background: #183B70;
+    background: var(--pantalla-banner-fondo, #3a3a3a);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -58,7 +62,7 @@ body {
 .turnos-llamado {
     width: 40%;
     padding: 20px;
-    background: #fff;
+    background: var(--pantalla-panel-fondo, #fff);
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -164,7 +168,7 @@ body {
 /* Sección En Espera */
 .turnos-espera {
     width: 100%;
-    background: #fff;
+    background: var(--pantalla-panel-fondo, #fff);
     padding: 20px;
     border-top: 2px solid #e0e0e0;
     overflow: hidden;
@@ -191,7 +195,7 @@ body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: rgb(255, 255, 255);
+    background: var(--pantalla-panel-fondo, #fff);
 }
 
 .ad-video {

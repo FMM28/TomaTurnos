@@ -5,7 +5,7 @@
 {% block table_title %}Anuncios{% endblock %}
 
 {% block table_actions %}
-    <a href="{{ url_for('admin.create_anuncio') }}" class="btn-create">+ Nuevo Anuncio</a>
+    <a href="{{ url_for('admin.anuncios.crear') }}" class="btn-create">+ Nuevo Anuncio</a>
 {% endblock %}
 
 {% block table_columns %}
@@ -38,13 +38,13 @@
             </td>
             <td>
                 <div class="actions-cell">
-                    <a href="{{ url_for('admin.edit_anuncio', id_anuncio=anuncio.id_anuncio) }}" class="btn-edit">
+                    <a href="{{ url_for('admin.anuncios.editar', id_anuncio=anuncio.id_anuncio) }}" class="btn-edit">
                         Editar
                     </a>
 
                     {% if anuncio.activo %}
                     <form method="POST"
-                          action="{{ url_for('admin.deactivate_anuncio', id_anuncio=anuncio.id_anuncio) }}"
+                          action="{{ url_for('admin.anuncios.desactivar', id_anuncio=anuncio.id_anuncio) }}"
                           class="inline-form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-view">
@@ -53,7 +53,7 @@
                     </form>
                     {% else %}
                     <form method="POST"
-                          action="{{ url_for('admin.activate_anuncio', id_anuncio=anuncio.id_anuncio) }}"
+                          action="{{ url_for('admin.anuncios.activar', id_anuncio=anuncio.id_anuncio) }}"
                           class="inline-form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-view">
@@ -63,7 +63,7 @@
                     {% endif %}
 
                     <form method="POST"
-                          action="{{ url_for('admin.delete_anuncio', id_anuncio=anuncio.id_anuncio) }}"
+                          action="{{ url_for('admin.anuncios.eliminar', id_anuncio=anuncio.id_anuncio) }}"
                           class="delete-form"
                           onsubmit="return confirm('¿Eliminar este anuncio?');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

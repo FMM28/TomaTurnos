@@ -1,5 +1,28 @@
 {% extends "kiosco/base.html" %}
 
+{% block tema %}
+    {% from "kiosco/_tema.html" import estilo_tema %}
+    {% set valores = {} %}
+    {% set imagenes = {} %}
+
+    {% set fondo = cfg.get('kiosco.tramite.fondo') %}
+    {% if fondo and fondo.startswith('#') %}
+        {% set _ = valores.update({'--tramite-fondo': 'none', '--tramite-fondo-color': fondo}) %}
+    {% elif fondo %}
+        {% set _ = imagenes.update({'--tramite-fondo': fondo}) %}
+    {% endif %}
+
+    {% if colores %}
+        {% set _ = valores.update({
+            '--color-principal': colores.base,
+            '--color-principal-hover': colores.hover,
+            '--color-principal-texto': colores.texto
+        }) %}
+    {% endif %}
+
+    {{ estilo_tema(valores, imagenes) }}
+{% endblock %}
+
 {% block content %}
 
 <div class="modal-overlay" id="confirmModal">

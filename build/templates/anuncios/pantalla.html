@@ -3,21 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <title>Pantalla</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/anuncios.css') }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/anuncios.css') }}">
+
+    {% from "anuncios/_tema.html" import estilo_pantalla %}
+    {{ estilo_pantalla(cfg) }}
 </head>
 <body>
     <main class="container">
         <div class="container">
 
             <div class="header-logo">
-                <img src="{{ url_for('static',filename='img/dgf_header.svg') }}" alt="">
+                <img src="{{ url_for('static', filename=cfg.get('pantalla.banner') or 'img/dgf_header.svg') }}" alt="">
             </div>
 
             <div class="contenido-principal">
-                
+
                 <div class="seccion-superior">
-                    
+
                     <div class="turnos-llamado">
                         <h2>Turnos en Llamado</h2>
 
@@ -25,20 +28,10 @@
                         </div>
                     </div>
 
-                        <div id="ad-container" class="ad-container">
-                            <video
-                                id="ad-video"
-                                class="ad-video"
-                                muted
-                                playsinline
-                                style="display:none;">
-                            </video>
-
-                            <img
-                                id="ad-image"
-                                class="ad-video"
-                                style="display:none;">
-                        </div>
+                    <div id="ad-container" class="ad-container">
+                        <video id="ad-video" class="ad-video" muted playsinline style="display:none;"></video>
+                        <img id="ad-image" class="ad-video" style="display:none;">
+                    </div>
 
                 </div>
 
@@ -54,9 +47,8 @@
 
         </div>
     </main>
+
+    <script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pantalla.js') }}"></script>
 </body>
-
-<script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/pantalla.js') }}"></script>
-
 </html>

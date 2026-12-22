@@ -16,7 +16,7 @@ Suplentes de {{ usuario.nombre }} {{ usuario.ap_paterno }}
             </p>
         </div>
 
-        <a href="{{ url_for('admin.users') }}" class="btn-secondary">
+        <a href="{{ url_for('admin.users.listar') }}" class="btn-secondary">
             ← Volver a usuarios
         </a>
     </div>
@@ -45,7 +45,7 @@ Suplentes de {{ usuario.nombre }} {{ usuario.ap_paterno }}
                 </div>
 
                 <form method="POST"
-                      action="{{ url_for('admin.eliminar_suplente',
+                      action="{{ url_for('admin.suplentes.eliminar',
                                          id_suplente=suplente.id_suplente) }}"
                       onsubmit="return confirm('¿Desea desasignar este suplente?');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -76,7 +76,7 @@ Suplentes de {{ usuario.nombre }} {{ usuario.ap_paterno }}
                 </div>
 
                 <form method="POST"
-                      action="{{ url_for('admin.asignar_suplente',
+                      action="{{ url_for('admin.users.asignar_suplente',
                                          id_usuario=usuario.id_usuario,
                                          id_suplente_usuario=user.id_usuario) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -163,7 +163,7 @@
             </p>
 
             <form method="POST"
-                  action="{{ url_for('admin_area.asignar_ticket_manual') }}">
+                  action="{{ url_for('admin_area.asignacion.asignar_ticket') }}">
                 <input type="hidden" name="id_ticket_tramite" id="input-ticket">
                 <input type="hidden" name="id_usuario" id="input-usuario">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

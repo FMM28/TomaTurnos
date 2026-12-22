@@ -13,7 +13,7 @@
             </p>
         </div>
         <div class="header-actions">
-            <a href="{{ url_for('admin_area.tramites') }}" class="btn-secondary">
+            <a href="{{ url_for('admin_area.tramites.index') }}" class="btn-secondary">
                 ← Volver a Trámites
             </a>
         </div>
@@ -39,7 +39,7 @@
                 </div>
 
                 <form method="POST"
-                      action="{{ url_for('admin_area.desasignar_tramite_ventanilla',
+                      action="{{ url_for('admin_area.ventanillas.desasignar_tramite',
                                          id_ventanilla=tramite.ventanilla.id_ventanilla,
                                          id_tramite=tramite.id_tramite) }}"
                       onsubmit="return confirm('¿Desea desasignar este trámite?');">
@@ -65,7 +65,7 @@
                     </div>
 
                     <form method="POST"
-                          action="{{ url_for('admin_area.asignar_tramite_ventanilla',
+                          action="{{ url_for('admin_area.ventanillas.asignar_tramite',
                                              id_ventanilla=ventanilla.id_ventanilla,
                                              id_tramite=tramite.id_tramite) }}">
                         <input type="hidden" name="next" value="{{ request.path }}">

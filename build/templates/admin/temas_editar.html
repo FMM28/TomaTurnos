@@ -1,0 +1,292 @@
+{% extends "admin/base_admin.html" %}
+
+{% set page_title = 'Editar tema' %}
+{% set submit_text = 'Guardar cambios' %}
+{% set cancel_url = url_for('admin.temas.listar') %}
+
+{% block title %}{{ page_title }} - {{ tema.nombre }}{% endblock %}
+
+{% macro seccion_estilos(titulo, descripcion, estilos, action, valores) %}
+        <details class="custom-section styles-section">
+            <summary class="custom-section-toggle">
+                <div class="toggle-info">
+                    <h3 class="toggle-title">{{ titulo }}</h3>
+                    <p class="toggle-description">{{ descripcion }}</p>
+                </div>
+                <span class="toggle-chevron">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </span>
+            </summary>
+
+            <div class="custom-section-content">
+                <form method="POST"
+                      action="{{ action }}"
+                      enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="styles-grid">
+                        {% for clave, estilo in estilos.items() %}
+                        {% set valor = valores.get(clave) %}
+                        {% set es_color = valor and valor.startswith('#') %}
+                        
+                        <div class="style-item" data-type="{{ estilo.tipo }}">
+                            <div class="style-item-header">
+                                <h4 class="style-label">{{ estilo.etiqueta }}</h4>
+                                {% if estilo.tipo == 'fondo' %}
+                                <div class="style-type-selector">
+                                    <label class="type-option">
+                                        <input type="radio" name="tipo_{{ clave }}" value="imagen" {% if not es_color %}checked{% endif %}>
+                                        <span class="type-option-content">Imagen</span>
+                                    </label>
+                                    <label class="type-option">
+                                        <input type="radio" name="tipo_{{ clave }}" value="color" {% if es_color %}checked{% endif %}>
+                                        <span class="type-option-content">Color</span>
+                                    </label>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="style-item-content">
+                                <!-- Imagen -->
+                                {% if estilo.tipo in ('imagen', 'fondo') %}
+                                <div class="image-input-section {% if estilo.tipo == 'fondo' %}hidden-when-color{% endif %}">
+                                    {% if valor and not es_color %}
+                                    <div class="image-preview-container">
+                                        <img src="{{ url_for('static', filename=valor) }}"
+                                             alt="{{ estilo.etiqueta }}"
+                                             class="image-preview">
+                                        <div class="image-preview-overlay">
+                                            <span class="preview-label">Imagen actual</span>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="image-placeholder">
+                                        <svg class="placeholder-svg" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                            <polyline points="21 15 16 10 5 21"></polyline>
+                                        </svg>
+                                        <span class="placeholder-text">Sin imagen personalizada</span>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <label class="file-upload-btn">
+                                        <input type="file"
+                                               id="{{ clave }}"
+                                               name="{{ clave }}"
+                                               class="file-input"
+                                               accept=".jpg,.jpeg,.png,.webp">
+                                        <span class="file-upload-content">Seleccionar imagen</span>
+                                    </label>
+                                    <span class="file-hint">JPG, PNG o WebP (máx. 5MB)</span>
+                                </div>
+                                {% endif %}
+
+                                <!-- Color -->
+                                {% if estilo.tipo in ('color', 'fondo') %}
+                                <div class="color-input-section {% if estilo.tipo == 'fondo' %}hidden-when-image{% endif %}">
+                                    {% set campo = 'color_' ~ clave if estilo.tipo == 'fondo' else clave %}
+                                    <div class="color-picker-wrapper">
+                                        <input type="color"
+                                               name="{{ campo }}"
+                                               id="color_{{ clave }}"
+                                               class="color-picker"
+                                               value="{{ valor if es_color else estilo.defecto }}">
+                                        <div class="color-info">
+                                            <span class="color-value" id="color_value_{{ clave }}">
+                                                {{ valor if es_color else estilo.defecto }}
+                                            </span>
+                                            <span class="color-label">Color seleccionado</span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="original_{{ clave }}" value="{{ valor if es_color else ('' if estilo.tipo == 'fondo' else estilo.defecto) }}">
+                                </div>
+                                {% endif %}
+
+                                <!-- Reset -->
+                                <div class="style-item-footer">
+                                    {% if valor %}
+                                    <label class="reset-option">
+                                        <input type="checkbox" name="quitar" value="{{ clave }}" class="reset-checkbox">
+                                        <span class="reset-text">Restablecer al valor de fábrica</span>
+                                    </label>
+                                    {% else %}
+                                    <span class="default-badge">Usando valor de fábrica</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            Guardar estilos
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </details>
+{% endmacro %}
+
+{% block content %}
+<div class="form-page tema-edit-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">{{ page_title }}</h1>
+            <p class="page-subtitle">
+                Tema: <strong>{{ tema.nombre }}</strong>
+            </p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Datos Generales -->
+    <div class="form-card">
+        <div class="card-header">
+            <h3 class="section-title">Datos generales</h3>
+            <p class="card-description">Información básica del tema</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin.temas.editar_post', id_tema=tema.id_tema) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="nombre">Nombre del tema</label>
+                <input type="text" 
+                       id="nombre" 
+                       name="nombre" 
+                       class="form-input"
+                       value="{{ tema.nombre }}" 
+                       placeholder="Ej: Tema corporativo"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <textarea id="descripcion" 
+                          name="descripcion" 
+                          class="form-textarea" 
+                          rows="3"
+                          placeholder="Describe brevemente este tema...">{{ tema.descripcion or '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    {{ submit_text }}
+                </button>
+                <a href="{{ cancel_url }}" class="btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Secciones customizables (desplegables) -->
+    <div class="customizable-sections">
+
+        {{ seccion_estilos(
+            'Estilos del kiosco', 'Personaliza la apariencia visual del kiosco',
+            estilos_kiosco, url_for('admin.temas.guardar_estilos_kiosco', id_tema=tema.id_tema), valores) }}
+
+        {{ seccion_estilos(
+            'Estilos de pantalla', 'Personaliza la apariencia de la pantalla de turnos',
+            estilos_pantalla, url_for('admin.temas.guardar_estilos_pantalla', id_tema=tema.id_tema), valores) }}
+
+        {#
+        <details class="custom-section another-section">
+            <summary class="custom-section-toggle">
+                <div class="toggle-info">
+                    <h3 class="toggle-title">Otra sección</h3>
+                    <p class="toggle-description">Descripción de otra sección</p>
+                </div>
+                <span class="toggle-chevron">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </span>
+            </summary>
+            <div class="custom-section-content">
+                ...
+            </div>
+        </details>
+        #}
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.style-type-selector input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const styleItem = this.closest('.style-item');
+            const isImage = this.value === 'imagen';
+            
+            const imageSection = styleItem.querySelector('.image-input-section');
+            const colorSection = styleItem.querySelector('.color-input-section');
+            
+            if (imageSection) {
+                imageSection.classList.toggle('hidden', !isImage);
+            }
+            if (colorSection) {
+                colorSection.classList.toggle('hidden', isImage);
+            }
+        });
+    });
+
+    // Actualizar valor de color mostrado
+    document.querySelectorAll('.color-picker').forEach(picker => {
+        picker.addEventListener('input', function() {
+            const clave = this.id.replace('color_', '');
+            const valueDisplay = document.getElementById('color_value_' + clave);
+            if (valueDisplay) {
+                valueDisplay.textContent = this.value.toUpperCase();
+            }
+        });
+    });
+
+    // Preview de imagen al seleccionar archivo
+    document.querySelectorAll('.file-input').forEach(input => {
+        input.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                const styleItem = this.closest('.style-item');
+                const previewContainer = styleItem.querySelector('.image-preview-container');
+                const placeholder = styleItem.querySelector('.image-placeholder');
+                
+                reader.onload = function(e) {
+                    if (previewContainer) {
+                        const img = previewContainer.querySelector('.image-preview');
+                        if (img) {
+                            img.src = e.target.result;
+                        }
+                    } else if (placeholder) {
+                        placeholder.outerHTML = `
+                            <div class="image-preview-container">
+                                <img src="${e.target.result}" class="image-preview">
+                                <div class="image-preview-overlay">
+                                    <span class="preview-label">Nueva imagen</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

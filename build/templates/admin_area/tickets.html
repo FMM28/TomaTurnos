@@ -68,12 +68,12 @@
 
                 <div class="tramite-actions">
                     {% if tt.estado not in ['cancelado', 'atendido','llamado','atendiendo'] %}
-                        <a href="{{ url_for('admin_area.reasignar_ticket', id_ticket_tramite=tt.id_ticket_tramite) }}"
+                        <a href="{{ url_for('admin_area.tickets.reasignar', id_ticket_tramite=tt.id_ticket_tramite) }}"
                            class="btn btn-sm btn-warning">
                             Reasignar
                         </a>
 
-                        <a href="{{ url_for('admin_area.cancelar_ticket_tramite', id_ticket_tramite=tt.id_ticket_tramite) }}"
+                        <a href="{{ url_for('admin_area.tickets.cancelar_tramite', id_ticket_tramite=tt.id_ticket_tramite) }}"
                            class="btn btn-sm btn-danger"
                            onclick="return confirm('¿Cancelar este trámite?')">
                             Cancelar
@@ -87,12 +87,12 @@
         </div>
 
         <div class="ticket-actions">
-            <a href="{{ url_for('admin_area.agregar_tramite', id_ticket=ticket.id_ticket) }}"
+            <a href="{{ url_for('admin_area.tickets.agregar_tramite', id_ticket=ticket.id_ticket) }}"
                class="btn btn-primary btn-sm">
                 + Agregar trámite
             </a>
 
-            <a href="{{ url_for('admin_area.cancelar_ticket', id_ticket=ticket.id_ticket) }}"
+            <a href="{{ url_for('admin_area.tickets.cancelar', id_ticket=ticket.id_ticket) }}"
                class="btn btn-outline-danger btn-sm"
                onclick="return confirm('¿Cancelar todo el ticket?')">
                 Cancelar ticket

@@ -5,8 +5,8 @@
 {% block table_title %}Lista de Trámites{% endblock %}
 
 {% block table_actions %}
-    <a href="{{ url_for('admin_area.ventanillas') }}" class="btn-primary">Ventanillas</a>
-    <a href="{{ url_for('admin_area.create_tramite') }}" class="btn-create">+ Nuevo Trámite</a>
+    <a href="{{ url_for('admin_area.ventanillas.index') }}" class="btn-primary">Ventanillas</a>
+    <a href="{{ url_for('admin_area.tramites.create') }}" class="btn-create">+ Nuevo Trámite</a>
 {% endblock %}
 
 {% block table_columns %}
@@ -42,7 +42,7 @@
                 <div class="actions-cell">
 
                     <a href="{{ url_for(
-                        'admin_area.tramite_ventanilla',
+                        'admin_area.tramites.ventanilla',
                         id_tramite=tramite.id_tramite
                     ) }}"
                        class="btn-view">
@@ -50,7 +50,7 @@
                     </a>
 
                     <a href="{{ url_for(
-                        'admin_area.asignar_usuario_tramite',
+                        'admin_area.tramites.usuarios',
                         id_tramite=tramite.id_tramite
                     ) }}"
                        class="btn-user">
@@ -58,7 +58,7 @@
                     </a>
 
                     <a href="{{ url_for(
-                        'admin_area.edit_tramite',
+                        'admin_area.tramites.edit',
                         id_tramite=tramite.id_tramite
                     ) }}"
                        class="btn-edit">
@@ -67,7 +67,7 @@
 
                     <form method="POST"
                           action="{{ url_for(
-                              'admin_area.delete_tramite',
+                              'admin_area.tramites.delete',
                               id_tramite=tramite.id_tramite
                           ) }}"
                           class="delete-form"

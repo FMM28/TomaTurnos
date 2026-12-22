@@ -5,7 +5,7 @@
 {% block table_title %}Lista de Usuarios{% endblock %}
 
 {% block table_actions %}
-    <a href="{{ url_for('admin.create_user') }}" class="btn-create">+ Nuevo Usuario</a>
+    <a href="{{ url_for('admin.users.crear') }}" class="btn-create">+ Nuevo Usuario</a>
 {% endblock %}
 
 {% block table_columns %}
@@ -29,13 +29,13 @@
             <td>
                 <div class="actions-cell">
                     {% if user.role == 'ventanilla' %}
-                        <a href="{{ url_for('admin.tramites_usuario', id_usuario=user.id_usuario) }}" class="btn-view">Trámites</a>
+                        <a href="{{ url_for('admin.users.tramites', id_usuario=user.id_usuario) }}" class="btn-view">Trámites</a>
                     {% endif %}
                     {% if user.role == 'ventanilla' %}
-                        <a href="{{ url_for('admin.suplentes_usuario', id_usuario=user.id_usuario) }}" class="btn-user">Suplentes</a>
+                        <a href="{{ url_for('admin.users.suplentes', id_usuario=user.id_usuario) }}" class="btn-user">Suplentes</a>
                     {% endif %}
-                    <a href="{{ url_for('admin.edit_user', id=user.id_usuario) }}" class="btn-edit">Editar</a>
-                    <form method="POST" action="{{ url_for('admin.delete_user', id=user.id_usuario) }}" class="delete-form" onsubmit="return confirm('¿Estás seguro de eliminar este usuario?');">
+                    <a href="{{ url_for('admin.users.editar', id=user.id_usuario) }}" class="btn-edit">Editar</a>
+                    <form method="POST" action="{{ url_for('admin.users.eliminar', id=user.id_usuario) }}" class="delete-form" onsubmit="return confirm('¿Estás seguro de eliminar este usuario?');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-delete">Eliminar</button>
                     </form>
@@ -45,7 +45,7 @@
         {% endfor %}
     {% else %}
         <tr>
-            <td colspan="5" class="empty-state">No hay usuarios registrados.</td>
+            <td colspan="6" class="empty-state">No hay usuarios registrados.</td>
         </tr>
     {% endif %}
 {% endblock %}

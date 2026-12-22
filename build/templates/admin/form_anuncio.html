@@ -2,7 +2,7 @@
 
 {% set page_title = 'Editar Anuncio' if anuncio else 'Nuevo Anuncio' %}
 {% set submit_text = 'Actualizar' if anuncio else 'Crear' %}
-{% set cancel_url = url_for('admin.anuncios') %}
+{% set cancel_url = url_for('admin.anuncios.listar') %}
 
 {% block title %}{{ page_title }}{% endblock %}
 

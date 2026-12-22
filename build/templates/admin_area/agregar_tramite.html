@@ -18,7 +18,7 @@
         </p>
 
         <form method="POST"
-            action="{{ url_for('admin_area.agregar_tramite_post', id_ticket=ticket.id_ticket) }}">
+            action="{{ url_for('admin_area.tickets.agregar_tramite_post', id_ticket=ticket.id_ticket) }}">
 
             <input type="hidden" name="id_tramite" id="modalIdTramite">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -73,7 +73,7 @@
 
     <aside class="tramites-sidebar">
         <div class="back">
-            <a href="{{ url_for('admin_area.tickets') }}" class="btn-back"> ← Regresar</a>
+            <a href="{{ url_for('admin_area.tickets.index') }}" class="btn-back"> ← Regresar</a>
         </div>
 
         <section class="sidebar-section">
@@ -82,7 +82,7 @@
             <div class="sidebar-areas">
                 {% for area_idx in areas %}
                 <a href="{{ url_for(
-                        'admin_area.agregar_tramite',
+                        'admin_area.tickets.agregar_tramite',
                         id_area=area_idx.id_area,
                         id_ticket=ticket.id_ticket
                     ) }}"
@@ -114,10 +114,10 @@
             {% for tramite in tramites %}
             <button type="button"
                     class="tramite-card"
-                    onclick="openReasignarModal(
-                        '{{ tramite.id_tramite }}',
-                        '{{ tramite.name }}'
-                    )">
+                    onclick='openReasignarModal(
+                        {{ tramite.id_tramite|string|tojson }},
+                        {{ tramite.name|tojson }}
+                    )'>
                 {{ tramite.name }}
             </button>
             {% endfor %}
@@ -136,4 +136,4 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/modal_agregar_tramite.js') }}"></script>
-{% endblock %}
+{% endblock %}

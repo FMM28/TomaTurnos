@@ -3,13 +3,13 @@
 {% set page_title = "Trámites del Área: " + area.name %}
 
 {% block header_actions %}
-    <a href="{{ url_for('admin.areas') }}" class="btn-secondary">← Volver a Áreas</a>
+    <a href="{{ url_for('admin.areas.listar') }}" class="btn-secondary">← Volver a Áreas</a>
 {% endblock %}
 
 {% block table_title %}Lista de Trámites{% endblock %}
 
 {% block table_actions %}
-    <a href="{{ url_for('admin.create_tramite', id_area=area.id_area) }}" class="btn-create">+ Nuevo Trámite</a>
+    <a href="{{ url_for('admin.areas.crear_tramite', id_area=area.id_area) }}" class="btn-create">+ Nuevo Trámite</a>
 {% endblock %}
 
 {% block table_columns %}
@@ -44,25 +44,25 @@
             <td>
                 <div class="actions-cell">
 
-                    <a href="{{ url_for('admin.tramite_ventanilla', id_tramite=tramite.id_tramite) }}"
+                    <a href="{{ url_for('admin.tramites.ventanilla', id_tramite=tramite.id_tramite) }}"
                        class="btn-view">
                         Ventanilla
                     </a>
 
-                    <a href="{{ url_for('admin.asignar_usuario_tramite',
+                    <a href="{{ url_for('admin.tramites.usuarios',
                                         id_tramite=tramite.id_tramite) }}"
                        class="btn-user">
                         Usuarios
                     </a>
 
-                    <a href="{{ url_for('admin.edit_tramite',
+                    <a href="{{ url_for('admin.tramites.editar',
                                         id_tramite=tramite.id_tramite) }}"
                        class="btn-edit">
                         Editar
                     </a>
 
                     <form method="POST"
-                          action="{{ url_for('admin.delete_tramite',
+                          action="{{ url_for('admin.tramites.eliminar',
                                              id_tramite=tramite.id_tramite) }}"
                           class="delete-form"
                           onsubmit="return confirm('¿Está seguro de eliminar este trámite?');">
@@ -77,7 +77,7 @@
         {% endfor %}
     {% else %}
         <tr>
-            <td colspan="3" class="empty-state">No hay trámites registrados en esta área</td>
+            <td colspan="4" class="empty-state">No hay trámites registrados en esta área</td>
         </tr>
     {% endif %}
 {% endblock %}

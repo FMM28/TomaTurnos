@@ -8,7 +8,7 @@
     <div class="monitoreo">
         <h2 class="page-title">Monitoreo de Trámites</h2>
         <div>
-            <a href="{{ url_for('admin_area.tickets') }}" class="btn-secondary">Tickets</a>
+            <a href="{{ url_for('admin_area.tickets.index') }}" class="btn-secondary">Tickets</a>
             <a href="{{ url_for('admin_area.monitoreo_usuarios') }}" class="btn-secondary">Usuarios</a>
         </div>
     </div>
@@ -29,12 +29,12 @@
         <div class="stat-numero">{{ resumen_tramites | selectattr('en_espera', 'gt', 0) | list | length }}</div>
         <div class="stat-label">Trámites con cola</div>
     </div>
-    
+
     <div class="card">
         <div class="stat-numero">{{ resumen_tramites | map(attribute='en_espera') | sum }}</div>
         <div class="stat-label">Total en espera</div>
     </div>
-    
+
     <div class="card">
         <div class="stat-numero">{{ resumen_tramites | map(attribute='atendiendo') | sum }}</div>
         <div class="stat-label">Total atendiendo</div>
@@ -75,7 +75,7 @@
                     </td>
                     <td class="text-center">
                         {% if item.en_espera > 0 %}
-                            <a href="{{ url_for('admin_area.asignacion_manual', id_tramite=item.tramite.id_tramite) }}" 
+                            <a href="{{ url_for('admin_area.asignacion.manual', id_tramite=item.tramite.id_tramite) }}"
                                class="btn-view">
                                 Asignar manualmente
                             </a>

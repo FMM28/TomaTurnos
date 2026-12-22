@@ -2,7 +2,7 @@
 
 {% set page_title = 'Editar usuario: ' ~ user.username if user else 'Nuevo Usuario' %}
 {% set submit_text = 'Actualizar' if user else 'Crear' %}
-{% set cancel_url = url_for('admin_area.users') %}
+{% set cancel_url = url_for('admin_area.users.index') %}
 
 {% block form_fields %}
 

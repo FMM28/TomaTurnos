@@ -38,12 +38,12 @@
             </ul>
 
             <div class="backup-note">
-                ℹ️ <strong>Nota importante:</strong> Este respaldo contiene solo los <strong>datos</strong>. 
+                ℹ️ <strong>Nota importante:</strong> Este respaldo contiene solo los <strong>datos</strong>.
                 No incluye la estructura de la base de datos ni los archivos de configuración.
             </div>
 
             <div class="backup-warning">
-                ⚠️ El archivo será descargado a su equipo.  
+                ⚠️ El archivo será descargado a su equipo.
                 Guárdelo en un medio externo (USB, nube o disco externo).
             </div>
 
@@ -52,7 +52,7 @@
         <div class="backup-actions">
 
             <form method="POST"
-                  action="{{ url_for('admin.generar_respaldo') }}"
+                  action="{{ url_for('admin.respaldos.generar') }}"
                   onsubmit="return confirmBackup();">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-primary btn-large">Generar y descargar respaldo</button>

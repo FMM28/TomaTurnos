@@ -8,6 +8,8 @@ from .ticket_tramite import TicketTramite
 from .atencion import Atencion
 from .suplente import Suplente
 from .anuncio import Anuncio
+from .tema_visual import TemaVisual
+from .tema_visual_valor import TemaVisualValor
 from app.extensions import login_manager
 
 @login_manager.user_loader
