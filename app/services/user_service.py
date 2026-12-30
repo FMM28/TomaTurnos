@@ -5,7 +5,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.licensing import licensed
-from app.models import Usuario
+from app.models import Atencion, Usuario
+from app.models.ventanilla import Ventanilla
 
 
 class UserService:
@@ -100,6 +101,41 @@ class UserService:
         return db.session.query(query.exists()).scalar()
 
     @staticmethod
+    def _validar_ventanilla(
+        id_ventanilla: Optional[int],
+        role: str,
+        area_id: Optional[int]
+    ) -> Tuple[Optional[int], Optional[str]]:
+        """
+        Devuelve (id_ventanilla, error). Solo el rol ventanilla puede tener una,
+        y debe ser de su misma área.
+        """
+        if role != "ventanilla" or not id_ventanilla:
+            return None, None
+
+        ventanilla = db.session.get(Ventanilla, id_ventanilla)
+
+        if not ventanilla:
+            return None, "Ventanilla no encontrada"
+        if ventanilla.id_area is None or ventanilla.id_area != area_id:
+            return None, "La ventanilla no pertenece al área del usuario"
+
+        return id_ventanilla, None
+
+    @staticmethod
+    def _tiene_turno_activo(user_id: int) -> bool:
+        return (
+            Atencion.query
+            .filter(
+                Atencion.id_usuario == user_id,
+                Atencion.estado.in_(["llamado", "atendiendo"])
+            )
+            .with_for_update()
+            .first()
+            is not None
+        )
+
+    @staticmethod
     @licensed
     def create_user(
         username: str,
@@ -108,7 +144,8 @@ class UserService:
         role: str,
         area_id: Optional[int],
         password: str,
-        ap_materno: Optional[str] = None
+        ap_materno: Optional[str] = None,
+        id_ventanilla: Optional[int] = None
     ) -> Tuple[Optional[Usuario], Optional[str]]:
 
         try:
@@ -131,13 +168,20 @@ class UserService:
             if UserService.username_exists(username):
                 return None, f"Ya existe un usuario con el nombre de usuario '{username}'"
 
+            id_ventanilla, error = UserService._validar_ventanilla(
+                id_ventanilla, role, area_id
+            )
+            if error:
+                return None, error
+
             user = Usuario(
                 username=username,
                 nombre=nombre,
                 ap_paterno=ap_paterno,
                 ap_materno=ap_materno,
                 role=role,
-                area_id=area_id or None
+                area_id=area_id or None,
+                id_ventanilla=id_ventanilla
             )
             user.set_password(password)
 
@@ -159,6 +203,7 @@ class UserService:
         ap_paterno: str,
         role: str,
         area_id: Optional[int],
+        id_ventanilla: Optional[int],
         password: Optional[str] = None,
         ap_materno: Optional[str] = None
     ) -> Tuple[Optional[Usuario], Optional[str]]:
@@ -167,7 +212,7 @@ class UserService:
             user = Usuario.query.filter(
                 Usuario.id_usuario == user_id,
                 Usuario.deleted_at.is_(None)
-            ).first()
+            ).with_for_update().populate_existing().first()
 
             if not user:
                 return None, "Usuario no encontrado"
@@ -177,12 +222,25 @@ class UserService:
             if UserService.username_exists(username, exclude_user_id=user_id):
                 return None, f"Ya existe otro usuario con el nombre de usuario '{username}'"
 
+            id_ventanilla, error = UserService._validar_ventanilla(
+                id_ventanilla, role, area_id
+            )
+            if error:
+                return None, error
+
+            if (
+                id_ventanilla != user.id_ventanilla
+                and UserService._tiene_turno_activo(user_id)
+            ):
+                return None, "No se puede cambiar la ventanilla: el usuario tiene un turno en curso"
+
             user.username = username
             user.nombre = nombre.strip()
             user.ap_paterno = ap_paterno.strip()
             user.ap_materno = ap_materno.strip() if ap_materno else None
             user.role = role
             user.area_id = area_id or None
+            user.id_ventanilla = id_ventanilla
 
             if password:
                 user.set_password(password)
@@ -193,6 +251,45 @@ class UserService:
         except SQLAlchemyError as e:
             db.session.rollback()
             return None, f"Error al actualizar el usuario: {e}"
+
+    @staticmethod
+    @licensed
+    def asignar_ventanilla(
+        user_id: int,
+        id_ventanilla: Optional[int]
+    ) -> Tuple[Optional[Usuario], Optional[str]]:
+        """Asigna la ventanilla del usuario; con None se la quita"""
+        try:
+            user = Usuario.query.filter(
+                Usuario.id_usuario == user_id,
+                Usuario.deleted_at.is_(None)
+            ).with_for_update().populate_existing().first()
+
+            if not user:
+                return None, "Usuario no encontrado"
+
+            if id_ventanilla and user.role != "ventanilla":
+                return None, "Este usuario no atiende en ventanilla"
+
+            id_ventanilla, error = UserService._validar_ventanilla(
+                id_ventanilla, user.role, user.area_id
+            )
+            if error:
+                return None, error
+
+            if (
+                id_ventanilla != user.id_ventanilla
+                and UserService._tiene_turno_activo(user_id)
+            ):
+                return None, "No se puede cambiar la ventanilla: el usuario tiene un turno en curso"
+
+            user.id_ventanilla = id_ventanilla
+            db.session.commit()
+            return user, None
+
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            return None, f"Error al asignar la ventanilla: {e}"
 
     @staticmethod
     @licensed
@@ -209,7 +306,11 @@ class UserService:
             if not user:
                 return False, "Usuario no encontrado o ya eliminado"
 
+            if UserService._tiene_turno_activo(user_id):
+                return False, "No se puede eliminar: el usuario tiene un turno en curso"
+
             user.deleted_at = datetime.now()
+            user.id_ventanilla = None
 
             db.session.commit()
             return True, None

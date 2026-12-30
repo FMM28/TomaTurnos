@@ -7,9 +7,9 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db, socketio
 from app.licensing import licensed
-from app.models import Atencion, TicketTramite
+from app.models import Atencion, TicketTramite, Usuario
+from app.models.ventanilla import Ventanilla
 from app.services.turno_service import TurnoService
-from app.services.ventanilla_service import VentanillaService
 
 TIEMPO_LLAMADO = 10
 
@@ -25,11 +25,60 @@ class AtencionService:
     @licensed
     def iniciar_atencion(ticket_tramite: TicketTramite, id_usuario: int) -> Tuple[Optional[Atencion], Optional[str]]:
 
-        try:
-            ventanilla = VentanillaService.get_ventanilla_by_tramite(ticket_tramite.id_tramite)
+        """
+        Llama un turno desde la ventanilla del usuario.
 
-            if not ventanilla:
-                return None, "El trámite no tiene ventanilla asignada"
+        Bloquea usuario, ventanilla y trámite (en ese orden) para que dos
+        peticiones simultáneas no abran dos atenciones ni llamen el mismo turno.
+        """
+        try:
+            usuario = (
+                Usuario.query
+                .filter(Usuario.id_usuario == id_usuario, Usuario.deleted_at.is_(None))
+                .with_for_update()
+                .populate_existing()
+                .first()
+            )
+
+            if not usuario:
+                return AtencionService._rechazar("Usuario no encontrado")
+
+            if not usuario.id_ventanilla:
+                return AtencionService._rechazar("El usuario no tiene ventanilla asignada")
+
+            ventanilla = (
+                Ventanilla.query
+                .filter(Ventanilla.id_ventanilla == usuario.id_ventanilla)
+                .with_for_update()
+                .populate_existing()
+                .first()
+            )
+
+            ticket_tramite = (
+                TicketTramite.query
+                .filter(TicketTramite.id_ticket_tramite == ticket_tramite.id_ticket_tramite)
+                .with_for_update()
+                .populate_existing()
+                .first()
+            )
+
+            if not ticket_tramite or ticket_tramite.estado != "espera":
+                return AtencionService._rechazar(
+                    "El turno ya no está en espera, es posible que otro usuario lo haya llamado"
+                )
+
+            if AtencionService._get_activa_con_bloqueo(Atencion.id_usuario == id_usuario):
+                return AtencionService._rechazar("El usuario ya tiene un turno en curso")
+
+            ocupada = AtencionService._get_activa_con_bloqueo(
+                Atencion.id_ventanilla == ventanilla.id_ventanilla
+            )
+            if ocupada:
+                return AtencionService._rechazar(
+                    f"{ventanilla.name} está ocupada: {ocupada.usuario.nombre} "
+                    f"{ocupada.usuario.ap_paterno} tiene en curso el turno "
+                    f"{ocupada.ticket_tramite.ticket.turno}"
+                )
 
             atencion = Atencion(
                 id_ticket_tramite=ticket_tramite.id_ticket_tramite,
@@ -61,6 +110,22 @@ class AtencionService:
         except SQLAlchemyError as e:
             db.session.rollback()
             return None, str(e)
+
+    @staticmethod
+    def _rechazar(mensaje: str) -> Tuple[None, str]:
+        """Libera los bloqueos y devuelve el error"""
+        db.session.rollback()
+        return None, mensaje
+
+    @staticmethod
+    def _get_activa_con_bloqueo(condicion) -> Optional[Atencion]:
+
+        return (
+            Atencion.query
+            .filter(condicion, Atencion.estado.in_(["llamado", "atendiendo"]))
+            .with_for_update()
+            .first()
+        )
 
     @staticmethod
     def set_atendiendo(app, id_atencion: int) -> None:

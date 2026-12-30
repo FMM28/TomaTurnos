@@ -5,6 +5,7 @@ from app.auth.decorators import current_user, role_required
 from app.services.asignacion_service import AsignacionService
 from app.services.tramite_service import TramiteService
 from app.services.user_service import UserService
+from app.services.ventanilla_service import VentanillaService
 
 from .helpers import get_usuario_del_area
 
@@ -37,6 +38,7 @@ def create():
             ap_paterno=request.form["ap_paterno"],
             ap_materno=request.form.get("ap_materno"),
             area_id=current_user.area_id,
+            id_ventanilla=request.form.get("id_ventanilla", type=int),
         )
 
         if error:
@@ -45,7 +47,11 @@ def create():
             flash("Usuario creado exitosamente", "success")
             return redirect(url_for("admin_area.users.index"))
 
-    return render_template("admin_area/form_user.html", user=None)
+    return render_template(
+        "admin_area/form_user.html",
+        user=None,
+        ventanillas=VentanillaService.get_ventanillas_by_area(current_user.area_id),
+    )
 
 
 @users_bp.route("/<int:id>/edit", methods=["GET", "POST"])
@@ -67,6 +73,7 @@ def edit(id):
             ap_paterno=request.form["ap_paterno"],
             ap_materno=request.form.get("ap_materno"),
             area_id=current_user.area_id,
+            id_ventanilla=request.form.get("id_ventanilla", type=int),
         )
 
         if error:
@@ -75,7 +82,11 @@ def edit(id):
             flash("Usuario actualizado exitosamente", "success")
             return redirect(url_for("admin_area.users.index"))
 
-    return render_template("admin_area/form_user.html", user=user)
+    return render_template(
+        "admin_area/form_user.html",
+        user=user,
+        ventanillas=VentanillaService.get_ventanillas_by_area(current_user.area_id),
+    )
 
 
 @users_bp.route("/<int:id>/delete", methods=["POST"])
@@ -118,4 +129,24 @@ def tramites(id_usuario):
         usuario=usuario,
         tramites_asignados=tramites_asignados,
         tramites=tramites_disponibles,
+    )
+
+
+@users_bp.route("/<int:id_usuario>/ventanilla")
+@login_required
+@role_required("admin_area")
+def ventanilla(id_usuario):
+    """Vista para asignar o quitar la ventanilla de un usuario"""
+    usuario = get_usuario_del_area(id_usuario)
+
+    if not usuario or usuario.role != "ventanilla":
+        return _usuario_no_encontrado()
+
+    return render_template(
+        "admin_area/user_ventanilla.html",
+        usuario=usuario,
+        ventanillas=[
+            v for v in VentanillaService.get_ventanillas_by_area(current_user.area_id)
+            if v.id_ventanilla != usuario.id_ventanilla
+        ],
     )

@@ -51,20 +51,6 @@ class VentanillaService:
             return False
         
     @staticmethod
-    def get_ventanilla_by_tramite(id_tramite: int) -> Optional[Ventanilla]:
-        """Obtiene la ventanilla asociada a un trámite específico"""
-        try:
-            return (
-                db.session.query(Ventanilla)
-                .join(Ventanilla.tramites)
-                .filter_by(id_tramite=id_tramite)
-                .first()
-            )
-        except SQLAlchemyError as e:
-            print(f"Error al obtener ventanilla por trámite {id_tramite}: {e}")
-            return None
-    
-    @staticmethod
     @licensed
     def create_ventanilla(name: str, id_area: Optional[int] = None) -> Tuple[Optional[Ventanilla], Optional[str]]:
         """Crea una nueva ventanilla"""
@@ -107,6 +93,10 @@ class VentanillaService:
             if VentanillaService.ventanilla_exists_by_name(name, exclude_id=id_ventanilla):
                 return None, "Ya existe una ventanilla con ese nombre"
             
+            cambia_area = (id_area or None) != ventanilla.id_area
+            if cambia_area and any(u.deleted_at is None for u in ventanilla.usuarios):
+                return None, "No se puede cambiar el área: la ventanilla tiene usuarios asignados"
+
             ventanilla.name = name
             ventanilla.id_area = id_area or None
             
@@ -134,4 +124,4 @@ class VentanillaService:
             db.session.rollback()
             error_msg = f"Error al eliminar ventanilla: {str(e)}"
             print(error_msg)
-            return False, error_msg
+            return False, error_msg

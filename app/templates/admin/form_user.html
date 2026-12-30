@@ -107,7 +107,22 @@
         </select>
     </div>
 
+    <div class="form-group" id="grupo-ventanilla">
+        <label for="id_ventanilla" class="form-label">Ventanilla</label>
+        <select id="id_ventanilla" name="id_ventanilla" class="form-input">
+            <option value="">Sin ventanilla (no podrá llamar turnos)</option>
+            {% for ventanilla in ventanillas %}
+                <option value="{{ ventanilla.id_ventanilla }}"
+                    data-area="{{ ventanilla.id_area or '' }}"
+                    {% if user and user.id_ventanilla == ventanilla.id_ventanilla %}selected{% endif %}>
+                    {{ ventanilla.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
 <script src="{{ url_for('static', filename='js/admin_user.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin_user_ventanilla.js') }}"></script>
 
 
 {% endblock %}

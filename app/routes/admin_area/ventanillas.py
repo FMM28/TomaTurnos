@@ -2,10 +2,10 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 
 from app.auth.decorators import current_user, role_required
-from app.services.tramite_service import TramiteService
+from app.services.user_service import UserService
 from app.services.ventanilla_service import VentanillaService
 
-from .helpers import get_tramite_del_area, get_ventanilla_del_area, redirect_next
+from .helpers import get_usuario_del_area, get_ventanilla_del_area, redirect_next
 
 ventanillas_bp = Blueprint("ventanillas", __name__, url_prefix="/ventanillas")
 
@@ -84,68 +84,59 @@ def delete(id_ventanilla):
     return redirect(url_for("admin_area.ventanillas.index"))
 
 
-@ventanillas_bp.route("/<int:id_ventanilla>/tramites")
+@ventanillas_bp.route("/<int:id_ventanilla>/usuarios")
 @login_required
 @role_required("admin_area")
-def tramites(id_ventanilla):
-    """Vista para asignar o desasignar trámites de una ventanilla"""
+def usuarios(id_ventanilla):
+    """Vista para asignar o desasignar usuarios de una ventanilla"""
     ventanilla = get_ventanilla_del_area(id_ventanilla)
 
     if not ventanilla:
         return _ventanilla_no_encontrada()
 
-    tramites_ventanilla = TramiteService.get_tramites_by_ventanilla(id_ventanilla)
-    otros_tramites = TramiteService.get_tramites_by_area_excluyendo(
-        ventanilla.id_area,
-        {t.id_tramite for t in tramites_ventanilla},
-    )
+    usuarios_area = UserService.get_usuarios_by_area(current_user.area_id)
 
     return render_template(
-        "admin_area/asignar_tramite_ventanilla.html",
+        "admin_area/asignar_usuario_ventanilla.html",
         ventanilla=ventanilla,
-        tramites_ventanilla=tramites_ventanilla,
-        tramites_sin_ventanilla=[t for t in otros_tramites if not t.id_ventanilla],
-        tramites_con_otra_ventanilla=[t for t in otros_tramites if t.id_ventanilla],
+        usuarios_asignados=[u for u in usuarios_area if u.id_ventanilla == id_ventanilla],
+        usuarios_disponibles=[u for u in usuarios_area if u.id_ventanilla != id_ventanilla],
     )
 
 
-@ventanillas_bp.route("/<int:id_ventanilla>/tramites/<int:id_tramite>", methods=["POST"])
+@ventanillas_bp.route("/<int:id_ventanilla>/usuarios/<int:id_usuario>", methods=["POST"])
 @login_required
 @role_required("admin_area")
-def asignar_tramite(id_ventanilla, id_tramite):
-    if not get_ventanilla_del_area(id_ventanilla) or not get_tramite_del_area(id_tramite):
-        flash("Ventanilla o trámite no encontrados", "error")
+def asignar_usuario(id_ventanilla, id_usuario):
+    if not get_ventanilla_del_area(id_ventanilla) or not get_usuario_del_area(id_usuario):
+        flash("Ventanilla o usuario no encontrado", "error")
         return redirect_next(url_for("admin_area.ventanillas.index"))
 
-    _, error = TramiteService.asignar_tramite_a_ventanilla(id_tramite, id_ventanilla)
+    _, error = UserService.asignar_ventanilla(id_usuario, id_ventanilla)
 
     if error:
         flash(error, "error")
     else:
-        flash("Trámite asignado correctamente a la ventanilla", "success")
+        flash("Ventanilla asignada correctamente al usuario", "success")
 
-    return redirect_next(url_for("admin_area.ventanillas.tramites", id_ventanilla=id_ventanilla))
+    return redirect_next(url_for("admin_area.ventanillas.usuarios", id_ventanilla=id_ventanilla))
 
 
-@ventanillas_bp.route("/<int:id_ventanilla>/tramites/<int:id_tramite>/delete", methods=["POST"])
+@ventanillas_bp.route("/<int:id_ventanilla>/usuarios/<int:id_usuario>/delete", methods=["POST"])
 @login_required
 @role_required("admin_area")
-def desasignar_tramite(id_ventanilla, id_tramite):
-    tramite = get_tramite_del_area(id_tramite)
+def desasignar_usuario(id_ventanilla, id_usuario):
+    usuario = get_usuario_del_area(id_usuario)
 
-    if not tramite:
-        flash("Trámite no encontrado", "error")
+    if not usuario or usuario.id_ventanilla != id_ventanilla:
+        flash("El usuario no está asignado a esta ventanilla", "warning")
         return redirect_next(url_for("admin_area.ventanillas.index"))
 
-    if tramite.id_ventanilla != id_ventanilla:
-        flash("El trámite no está asignado a esta ventanilla", "warning")
-        return redirect_next(url_for("admin_area.ventanillas.index"))
-
-    _, error = TramiteService.desasignar_tramite_de_ventanilla(id_tramite)
+    _, error = UserService.asignar_ventanilla(id_usuario, None)
 
     if error:
         flash(error, "error")
     else:
-        flash("Trámite desasignado correctamente de la ventanilla", "success")
+        flash("Usuario desasignado correctamente de la ventanilla", "success")
 
-    return redirect_next(url_for("admin_area.ventanillas.tramites", id_ventanilla=id_ventanilla))
+    return redirect_next(url_for("admin_area.ventanillas.usuarios", id_ventanilla=id_ventanilla))

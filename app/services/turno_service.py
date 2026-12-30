@@ -5,7 +5,7 @@ from sqlalchemy import func
 
 from app.extensions import db
 from app.licensing import licensed
-from app.models import Ticket, TicketTramite
+from app.models import Atencion, Ticket, TicketTramite
 
 
 class TurnoService:
@@ -34,17 +34,19 @@ class TurnoService:
     @staticmethod
     @licensed
     def get_turnos_en_llamado() -> List[dict]:
-        turnos = (
-            TicketTramite.query
-            .filter(TicketTramite.estado == "llamado")
+        """La ventanilla es la de quien llamó el turno, guardada en la atención."""
+        atenciones = (
+            Atencion.query
+            .join(Atencion.ticket_tramite)
+            .filter(Atencion.estado == "llamado")
             .order_by(TicketTramite.fecha_creacion.asc())
             .all()
         )
 
         return [
             {
-                "turno": t.ticket.turno,
-                "ventanilla": t.tramite.ventanilla.name
+                "turno": a.ticket_tramite.ticket.turno,
+                "ventanilla": a.ventanilla.name
             }
-            for t in turnos
+            for a in atenciones
         ]

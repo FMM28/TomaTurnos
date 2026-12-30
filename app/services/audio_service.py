@@ -30,7 +30,7 @@ class AudioService:
 
     @classmethod
     def anunciar_turno(cls, turno, ventanilla):
-        texto = f"Turno {turno}, pase a {ventanilla}"
+        texto = f"Turrnnoo  {turno}. Pase a {ventanilla}"
 
         cls._emit_to_clients("tts", {
             "texto": texto

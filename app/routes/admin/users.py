@@ -5,6 +5,7 @@ from app.services.asignacion_service import AsignacionService
 from app.services.suplente_service import SuplenteService
 from app.services.tramite_service import TramiteService
 from app.services.user_service import UserService
+from app.services.ventanilla_service import VentanillaService
 
 users_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -30,6 +31,7 @@ def crear():
             ap_paterno=request.form["ap_paterno"],
             ap_materno=request.form.get("ap_materno"),
             area_id=request.form.get("area", type=int),
+            id_ventanilla=request.form.get("id_ventanilla", type=int),
         )
 
         if error:
@@ -42,6 +44,7 @@ def crear():
         "admin/form_user.html",
         user=None,
         areas=AreaService.get_all_areas(),
+        ventanillas=VentanillaService.get_all_ventanillas(),
     )
 
 
@@ -61,6 +64,7 @@ def editar(id):
             ap_paterno=request.form["ap_paterno"],
             ap_materno=request.form.get("ap_materno"),
             area_id=request.form.get("area", type=int),
+            id_ventanilla=request.form.get("id_ventanilla", type=int),
         )
 
         if error:
@@ -73,6 +77,7 @@ def editar(id):
         "admin/form_user.html",
         user=user,
         areas=AreaService.get_all_areas(),
+        ventanillas=VentanillaService.get_all_ventanillas(),
     )
 
 
@@ -117,6 +122,28 @@ def tramites(id_usuario):
         usuario=usuario,
         tramites_asignados=tramites_asignados,
         tramites_por_area=tramites_por_area,
+    )
+
+
+@users_bp.get("/<int:id_usuario>/ventanilla")
+def ventanilla(id_usuario):
+    """Muestra la ventanilla del usuario y las que se le pueden asignar."""
+    usuario = UserService.get_user_by_id(id_usuario)
+    if not usuario or usuario.role != "ventanilla":
+        return _usuario_no_encontrado()
+
+    ventanillas_area = (
+        VentanillaService.get_ventanillas_by_area(usuario.area_id)
+        if usuario.area_id
+        else []
+    )
+
+    return render_template(
+        "admin/user_ventanilla.html",
+        usuario=usuario,
+        ventanillas=[
+            v for v in ventanillas_area if v.id_ventanilla != usuario.id_ventanilla
+        ],
     )
 
 

@@ -1,4 +1,5 @@
 {% extends "admin_area/base_table.html" %}
+{% from "admin/_tooltip_usuarios.html" import tooltip_usuarios, tooltip_script %}
 
 {% set page_title = "Gestión de Ventanillas" %}
 
@@ -10,11 +11,13 @@
 
 {% block table_actions %}
     <a href="{{ url_for('admin_area.ventanillas.create') }}" class="btn-create">+ Nueva Ventanilla</a>
+    {{ tooltip_script() }}
 {% endblock %}
 
 {% block table_columns %}
     <th>ID</th>
     <th>Nombre</th>
+    <th>Usuarios</th>
     <th>Acciones</th>
 {% endblock %}
 
@@ -25,8 +28,11 @@
             <td>{{ ventanilla.id_ventanilla }}</td>
             <td><strong>{{ ventanilla.name }}</strong></td>
             <td>
+                {{ tooltip_usuarios(ventanilla.usuarios | rejectattr('deleted_at') | list, 'tip-v-' ~ ventanilla.id_ventanilla) }}
+            </td>
+            <td>
                 <div class="actions-cell">
-                    <a href="{{ url_for('admin_area.ventanillas.tramites', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-view">Trámites</a>
+                    <a href="{{ url_for('admin_area.ventanillas.usuarios', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-user">Usuarios</a>
                     <a href="{{ url_for('admin_area.ventanillas.edit', id_ventanilla=ventanilla.id_ventanilla) }}" class="btn-edit">Editar</a>
                     <form method="POST" action="{{ url_for('admin_area.ventanillas.delete', id_ventanilla=ventanilla.id_ventanilla) }}" class="delete-form" onsubmit="return confirm('¿Está seguro de eliminar esta ventanilla?');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -38,7 +44,7 @@
         {% endfor %}
     {% else %}
         <tr>
-            <td colspan="3" class="empty-state">No hay ventanillas registradas</td>
+            <td colspan="4" class="empty-state">No hay ventanillas registradas</td>
         </tr>
     {% endif %}
 {% endblock %}

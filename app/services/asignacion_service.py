@@ -85,6 +85,26 @@ class AsignacionService:
             return error_msg
         
     @staticmethod
+    def _marcar_turno_activo(usuarios: List[Usuario]) -> None:
+        """
+        Marca a quienes no pueden recibir otro turno: ya tienen uno en curso
+        o su ventanilla está ocupada por otro usuario
+        """
+        activas = (
+            db.session.query(Atencion.id_usuario, Atencion.id_ventanilla)
+            .filter(Atencion.estado.in_(["atendiendo", "llamado"]))
+            .all()
+        )
+        ids_usuarios = {a.id_usuario for a in activas}
+        ids_ventanillas = {a.id_ventanilla for a in activas}
+
+        for usuario in usuarios:
+            usuario.tiene_turno_activo = (
+                usuario.id_usuario in ids_usuarios
+                or usuario.id_ventanilla in ids_ventanillas
+            )
+
+    @staticmethod
     @licensed
     def get_usuarios_disponibles_para_tramite(id_tramite: int) -> List[Usuario]:
 
@@ -105,6 +125,7 @@ class AsignacionService:
             .filter(
                 Usuario.role == "ventanilla",
                 Usuario.deleted_at.is_(None),
+                Usuario.id_ventanilla.isnot(None),
 
                 db.or_(
                     db.and_(
@@ -119,16 +140,7 @@ class AsignacionService:
             .all()
         )
 
-        for usuario in usuarios:
-            usuario.tiene_turno_activo = (
-                db.session.query(Atencion)
-                .filter(
-                    Atencion.id_usuario == usuario.id_usuario,
-                    Atencion.estado.in_(["atendiendo", "llamado"])
-                )
-                .first()
-                is not None
-            )
+        AsignacionService._marcar_turno_activo(usuarios)
 
         return usuarios
     
@@ -152,21 +164,13 @@ class AsignacionService:
                     Usuario.area_id == id_area,
                     Usuario.role == "ventanilla",
                     Usuario.deleted_at.is_(None),
+                    Usuario.id_ventanilla.isnot(None),
                     ~suplente_activo_para_usuario,
                     Usuario.id_usuario.notin_(excluir_ids)
                 )
                 .all()
             )
-            for usuario in usuarios:
-                usuario.tiene_turno_activo = (
-                    db.session.query(Atencion)
-                    .filter(
-                        Atencion.id_usuario == usuario.id_usuario,
-                        Atencion.estado.in_(["atendiendo", "llamado"])
-                    )
-                    .first()
-                    is not None
-                )
+            AsignacionService._marcar_turno_activo(usuarios)
 
             return usuarios
 

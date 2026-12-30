@@ -2,7 +2,9 @@ from flask import Blueprint, render_template
 from flask_login import current_user, login_required
 
 from app.auth.decorators import role_required
+from app.services.asignacion_service import AsignacionService
 from app.services.atencion_service import AtencionService
+from app.services.suplente_service import SuplenteService
 from app.services.ticket_tramite_service import TicketTramiteService
 
 from .utils import get_atencion_activa
@@ -24,11 +26,36 @@ def _serializar_atencion(atencion):
     }
 
 
+def _nombre_completo(usuario):
+    partes = [usuario.nombre, usuario.ap_paterno, usuario.ap_materno]
+    return " ".join(p for p in partes if p)
+
+
+def _nombres_tramites(usuario_id):
+    asignaciones = AsignacionService.get_asignaciones_by_usuario(usuario_id)
+    return sorted({a.tramite.name for a in asignaciones})
+
+
 @dashboard_bp.get("/")
 @login_required
 @role_required("ventanilla")
 def index():
     historial = AtencionService.get_atenciones_by_user(current_user.id_usuario)
+
+    # Personas a las que el usuario actual está supliendo
+    suplencias = [
+        {
+            "nombre": _nombre_completo(s.usuario),
+            "tramites": _nombres_tramites(s.id_usuario),
+        }
+        for s in SuplenteService.get_suplencias_de_usuario(current_user.id_usuario)
+    ]
+
+    # Personas que están supliendo al usuario actual
+    me_suplen = [
+        _nombre_completo(s.suplente_usuario)
+        for s in SuplenteService.get_suplentes_by_usuario(current_user.id_usuario)
+    ]
 
     return render_template(
         "ventanilla/dashboard.html",
@@ -40,6 +67,9 @@ def index():
         historial_atencion={
             "turnos": [_serializar_atencion(atencion) for atencion in historial]
         },
+        mis_tramites=_nombres_tramites(current_user.id_usuario),
+        suplencias=suplencias,
+        me_suplen=me_suplen,
     )
 
 

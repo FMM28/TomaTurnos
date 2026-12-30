@@ -50,6 +50,22 @@ class SuplenteService:
             query = query.filter(~Usuario.id_usuario.in_(excluir_ids))
 
         return query.order_by(Usuario.username).all()
+    
+    @staticmethod
+    @licensed
+    def get_suplencias_de_usuario(usuario_id: int) -> List[Suplente]:
+        try:
+            return (
+                Suplente.query
+                .options(joinedload(Suplente.usuario))
+                .filter(Suplente.id_suplente_usuario == usuario_id)
+                .order_by(Suplente.id_suplente)
+                .all()
+            )
+        except SQLAlchemyError as e:
+            print(f"Error al obtener suplencias del usuario {usuario_id}: {e}")
+            return []
+
 
     @staticmethod
     @licensed

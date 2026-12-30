@@ -1,0 +1,94 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Asignar Usuarios - {{ ventanilla.name }}{% endblock %}
+
+{% block content %}
+<div class="users-page">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Asignar Usuarios a la Ventanilla</h1>
+            <p class="page-subtitle">
+                Ventanilla: <strong>{{ ventanilla.name }}</strong>
+            </p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('admin.ventanillas.listar') }}" class="btn-secondary">
+                ← Volver a Ventanillas
+            </a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="users-list">
+
+        <div class="users-section">
+            <h3 class="section-title">Usuarios Asignados</h3>
+
+            {% for usuario in usuarios_asignados %}
+            <div class="user-card assigned">
+                <div class="user-info">
+                    <span class="user-name">{{ usuario.nombre }} {{ usuario.ap_paterno }} {{ usuario.ap_materno or '' }}</span>
+                    <span class="badge badge-assigned">Asignado</span>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('admin.ventanillas.desasignar_usuario',
+                                         id_ventanilla=ventanilla.id_ventanilla,
+                                         id_usuario=usuario.id_usuario) }}"
+                      onsubmit="return confirm('¿Desea desasignar este usuario de la ventanilla?');">
+                    <input type="hidden" name="next" value="{{ url_for('admin.ventanillas.usuarios', id_ventanilla=ventanilla.id_ventanilla) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-unassign">Desasignar</button>
+                </form>
+            </div>
+            {% else %}
+                <p class="empty-state">No hay usuarios asignados a esta ventanilla.</p>
+            {% endfor %}
+        </div>
+
+        <div class="users-section">
+            <h3 class="section-title">Usuarios Disponibles</h3>
+
+            {% for usuario in usuarios_disponibles %}
+            <div class="user-card">
+                <div class="user-info">
+                    <span class="user-name">{{ usuario.nombre }} {{ usuario.ap_paterno }} {{ usuario.ap_materno or '' }}</span>
+                    {% if usuario.ventanilla %}
+                        <span class="badge">Actualmente en {{ usuario.ventanilla.name }}</span>
+                    {% else %}
+                        <span class="badge badge-available">Sin ventanilla</span>
+                    {% endif %}
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('admin.ventanillas.asignar_usuario',
+                                         id_ventanilla=ventanilla.id_ventanilla,
+                                         id_usuario=usuario.id_usuario) }}">
+                    <input type="hidden" name="next" value="{{ url_for('admin.ventanillas.usuarios', id_ventanilla=ventanilla.id_ventanilla) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-assign">{{ 'Mover aquí' if usuario.ventanilla else 'Asignar' }}</button>
+                </form>
+            </div>
+            {% else %}
+                <p class="empty-state">
+                    {% if ventanilla.id_area %}
+                        No hay más usuarios en el área de esta ventanilla.
+                    {% else %}
+                        Esta ventanilla no tiene área. Edítala y elige una para poder asignarle usuarios.
+                    {% endif %}
+                </p>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

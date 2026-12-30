@@ -34,7 +34,7 @@ def siguiente():
     if not ticket_tramite:
         return volver_al_dashboard("No hay turnos esperando", "warning")
 
-    _, error = AtencionService.iniciar_atencion(
+    atencion, error = AtencionService.iniciar_atencion(
         ticket_tramite=ticket_tramite,
         id_usuario=current_user.id_usuario,
     )
@@ -44,7 +44,7 @@ def siguiente():
     notificar_cambio_turnos()
     socketio.sleep(0.1)  # deja salir los eventos antes de generar el audio
     AudioService.anunciar_turno(
-        ticket_tramite.ticket.turno, ticket_tramite.tramite.ventanilla.name
+        atencion.ticket_tramite.ticket.turno, atencion.ventanilla.name
     )
 
     return volver_al_dashboard("Turno llamado", "success")

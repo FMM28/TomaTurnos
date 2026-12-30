@@ -1281,3 +1281,140 @@ body {
         padding: 1rem 1.25rem;
     }
 }
+
+/* Menú de trámites y suplencias (barra superior) */
+.header-acciones {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.menu-tramites {
+    position: relative;
+}
+
+.menu-tramites summary {
+    list-style: none;
+    user-select: none;
+    border: 1px solid #e0e0e0;
+}
+
+.menu-tramites summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-tramites summary::after {
+    content: " ▾";
+}
+
+.menu-tramites[open] summary::after {
+    content: " ▴";
+}
+
+.badge-suplencia {
+    background: #fff3cd;
+    color: #856404;
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+}
+
+.panel-tramites {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: 320px;
+    max-width: 90vw;
+    max-height: 70vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    padding: 1rem;
+    z-index: 900;
+}
+
+.panel-tramites h4 {
+    color: #333333;
+    margin-bottom: 0.5rem;
+}
+
+.panel-tramites ul {
+    list-style: none;
+    margin-bottom: 1rem;
+}
+
+.panel-tramites li {
+    padding: 0.4rem 0.75rem;
+    background: #f8f9fa;
+    border-left: 3px solid #2c3e50;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.aviso-suplido {
+    color: #856404;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.panel-tramites .sin-datos {
+    color: #6c757d;
+    font-style: italic;
+    font-size: 0.85rem;
+}
+
+/* Nombre de la ventanilla al centro de la barra */
+.ventanilla-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+}
+
+.header-acciones {
+    justify-self: end;
+}
+
+.nombre-ventanilla {
+    background: #2c3e50;
+    color: #ffffff;
+    padding: 0.6rem 2rem;
+    border-radius: 999px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.nombre-ventanilla.sin-ventanilla {
+    background: #fff3cd;
+    color: #856404;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .ventanilla-header {
+        grid-template-columns: 1fr;
+    }
+
+    .nombre-ventanilla {
+        justify-self: stretch;
+    }
+
+    .header-acciones {
+        align-self: stretch;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .menu-tramites summary {
+        text-align: center;
+    }
+
+    .panel-tramites {
+        left: 0;
+        width: auto;
+        max-width: none;
+    }
+}

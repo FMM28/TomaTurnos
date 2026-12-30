@@ -40,22 +40,6 @@ class TramiteService:
             return []
         
     @staticmethod
-    def get_tramites_by_ventanilla(ventanilla_id: int):
-        try:
-            return (
-                Tramite.query
-                .filter(
-                    Tramite.id_ventanilla == ventanilla_id,
-                    Tramite.deleted_at.is_(None)
-                )
-                .order_by(Tramite.id_tramite)
-                .all()
-            )
-        except SQLAlchemyError as e:
-            print(f"Error al obtener trámites de la ventanilla {ventanilla_id}: {e}")
-            return []
-        
-    @staticmethod
     def get_tramites_by_area_excluyendo(area_id: int, excluir_ids: set[int]) -> List[Tramite]:
         """Obtiene todos los trámites de un área específica excluyendo ciertos IDs"""
         try:
@@ -121,7 +105,6 @@ class TramiteService:
             tramite = Tramite(
                 id_area=area_id,
                 name=name,
-                id_ventanilla=None,
                 requerimientos=requerimientos
             )
 
@@ -162,44 +145,6 @@ class TramiteService:
         except SQLAlchemyError as e:
             db.session.rollback()
             return None, f"Error al actualizar el trámite: {e}"
-
-    @staticmethod
-    def asignar_tramite_a_ventanilla(tramite_id: int, ventanilla_id: int):
-        try:
-            tramite = Tramite.query.filter(
-                Tramite.id_tramite == tramite_id,
-                Tramite.deleted_at.is_(None)
-            ).first()
-
-            if not tramite:
-                return None, "Trámite no encontrado"
-
-            tramite.id_ventanilla = ventanilla_id
-            db.session.commit()
-            return tramite, None
-
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            return None, f"Error al asignar ventanilla: {e}"
-
-    @staticmethod
-    def desasignar_tramite_de_ventanilla(tramite_id: int):
-        try:
-            tramite = Tramite.query.filter(
-                Tramite.id_tramite == tramite_id,
-                Tramite.deleted_at.is_(None)
-            ).first()
-
-            if not tramite:
-                return None, "Trámite no encontrado"
-
-            tramite.id_ventanilla = None
-            db.session.commit()
-            return tramite, None
-
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            return None, f"Error al desasignar ventanilla: {e}"
 
     @staticmethod
     @licensed

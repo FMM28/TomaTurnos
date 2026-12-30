@@ -5,7 +5,6 @@ from app.auth.decorators import current_user, role_required
 from app.services.asignacion_service import AsignacionService
 from app.services.tramite_service import TramiteService
 from app.services.user_service import UserService
-from app.services.ventanilla_service import VentanillaService
 
 from .helpers import get_tramite_del_area, get_usuario_del_area, redirect_next
 
@@ -85,23 +84,6 @@ def delete(id_tramite):
         flash("Trámite eliminado exitosamente", "success")
 
     return redirect(url_for("admin_area.tramites.index"))
-
-
-@tramites_bp.route("/<int:id_tramite>/ventanilla")
-@login_required
-@role_required("admin_area")
-def ventanilla(id_tramite):
-    """Vista para elegir la ventanilla de un trámite"""
-    tramite = get_tramite_del_area(id_tramite)
-
-    if not tramite:
-        return _tramite_no_encontrado()
-
-    return render_template(
-        "admin_area/form_tramite_ventanilla.html",
-        tramite=tramite,
-        ventanillas=VentanillaService.get_ventanillas_by_area(tramite.id_area),
-    )
 
 
 @tramites_bp.route("/asignar-usuario/<int:id_tramite>")

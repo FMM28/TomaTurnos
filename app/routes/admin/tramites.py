@@ -3,7 +3,6 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from app.services.asignacion_service import AsignacionService
 from app.services.tramite_service import TramiteService
 from app.services.user_service import UserService
-from app.services.ventanilla_service import VentanillaService
 
 from .utils import redirigir_a_next
 
@@ -52,19 +51,6 @@ def eliminar(id_tramite):
 
     flash("Trámite eliminado exitosamente", "success")
     return redirect(url_for("admin.areas.tramites", id_area=id_area))
-
-
-@tramites_bp.get("/<int:id_tramite>/ventanilla")
-def ventanilla(id_tramite):
-    tramite = TramiteService.get_tramite_by_id(id_tramite)
-    if not tramite:
-        return _tramite_no_encontrado()
-
-    return render_template(
-        "admin/form_tramite_ventanilla.html",
-        tramite=tramite,
-        ventanillas=VentanillaService.get_ventanillas_by_area(tramite.id_area),
-    )
 
 
 @tramites_bp.get("/asignar-usuario/<int:id_tramite>")

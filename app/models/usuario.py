@@ -13,6 +13,17 @@ class Usuario(UserMixin, BaseModel):
     ap_materno = db.Column(db.String(45), nullable=True)
     role = db.Column(db.String(45), nullable=False)
     area_id = db.Column(db.Integer, db.ForeignKey("area.id_area"), nullable=True)
+
+    id_ventanilla = db.Column(
+        db.Integer,
+        db.ForeignKey(
+            "ventanilla.id_ventanilla",
+            name="fk_usuario_ventanilla",
+            ondelete="SET NULL"
+        ),
+        nullable=True
+    )
+
     deleted_at = db.Column(db.DateTime, nullable=True)
 
     asignaciones = db.relationship(
@@ -47,6 +58,11 @@ class Usuario(UserMixin, BaseModel):
         "Area",
         back_populates="usuarios",
         passive_deletes=True
+    )
+
+    ventanilla = db.relationship(
+        "Ventanilla",
+        back_populates="usuarios"
     )
 
     def set_password(self, raw_password):

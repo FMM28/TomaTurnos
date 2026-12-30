@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from app.services.area_service import AreaService
-from app.services.tramite_service import TramiteService
+from app.services.user_service import UserService
 from app.services.ventanilla_service import VentanillaService
 
 from .utils import redirigir_a_next
@@ -77,65 +77,51 @@ def eliminar(id_ventanilla):
     return redirect(url_for("admin.ventanillas.listar"))
 
 
-@ventanillas_bp.get("/<int:id_ventanilla>/tramites")
-def tramites(id_ventanilla):
+@ventanillas_bp.get("/<int:id_ventanilla>/usuarios")
+def usuarios(id_ventanilla):
+    """Muestra los usuarios asignados y disponibles para una ventanilla."""
     ventanilla = VentanillaService.get_ventanilla_by_id(id_ventanilla)
     if not ventanilla:
         return _ventanilla_no_encontrada()
 
-    tramites_ventanilla = TramiteService.get_tramites_by_ventanilla(id_ventanilla)
-    tramites_area = TramiteService.get_tramites_by_area_excluyendo(
-        ventanilla.id_area,
-        {t.id_tramite for t in tramites_ventanilla},
+    usuarios_area = (
+        UserService.get_usuarios_by_area(ventanilla.id_area)
+        if ventanilla.id_area
+        else []
     )
-
-    tramites_sin_ventanilla = []
-    tramites_con_otra_ventanilla = []
-
-    for tramite in tramites_area:
-        if tramite.id_ventanilla:
-            tramites_con_otra_ventanilla.append(tramite)
-        else:
-            tramites_sin_ventanilla.append(tramite)
 
     return render_template(
-        "admin/asignar_tramite_ventanilla.html",
+        "admin/asignar_usuario_ventanilla.html",
         ventanilla=ventanilla,
-        tramites_ventanilla=tramites_ventanilla,
-        tramites_sin_ventanilla=tramites_sin_ventanilla,
-        tramites_con_otra_ventanilla=tramites_con_otra_ventanilla,
+        usuarios_asignados=[u for u in usuarios_area if u.id_ventanilla == id_ventanilla],
+        usuarios_disponibles=[u for u in usuarios_area if u.id_ventanilla != id_ventanilla],
     )
 
 
-@ventanillas_bp.post("/<int:id_ventanilla>/tramites/<int:id_tramite>")
-def asignar_tramite(id_ventanilla, id_tramite):
-    ventanilla = VentanillaService.get_ventanilla_by_id(id_ventanilla)
-    tramite = TramiteService.get_tramite_by_id(id_tramite)
-
-    if not ventanilla or not tramite:
-        flash("Ventanilla o trámite no encontrados", "error")
-        return redirigir_a_next("admin.ventanillas.listar")
-
-    _, error = TramiteService.asignar_tramite_a_ventanilla(id_tramite, id_ventanilla)
+@ventanillas_bp.post("/<int:id_ventanilla>/usuarios/<int:id_usuario>")
+def asignar_usuario(id_ventanilla, id_usuario):
+    _, error = UserService.asignar_ventanilla(id_usuario, id_ventanilla)
 
     if error:
         flash(error, "danger")
     else:
-        flash("Trámite asignado correctamente a la ventanilla", "success")
+        flash("Ventanilla asignada correctamente al usuario", "success")
 
-    return redirigir_a_next("admin.ventanillas.tramites", id_ventanilla=id_ventanilla)
+    return redirigir_a_next("admin.ventanillas.usuarios", id_ventanilla=id_ventanilla)
 
 
-@ventanillas_bp.post("/<int:id_ventanilla>/tramites/<int:id_tramite>/delete")
-def desasignar_tramite(id_ventanilla, id_tramite):
-    if not TramiteService.get_tramite_by_id(id_tramite):
-        flash("Trámite no encontrado", "error")
+@ventanillas_bp.post("/<int:id_ventanilla>/usuarios/<int:id_usuario>/delete")
+def desasignar_usuario(id_ventanilla, id_usuario):
+    usuario = UserService.get_user_by_id(id_usuario)
+
+    if not usuario or usuario.id_ventanilla != id_ventanilla:
+        flash("El usuario no está asignado a esta ventanilla", "warning")
     else:
-        _, error = TramiteService.desasignar_tramite_de_ventanilla(id_tramite)
+        _, error = UserService.asignar_ventanilla(id_usuario, None)
 
         if error:
             flash(error, "danger")
         else:
-            flash("Trámite desasignado correctamente de la ventanilla", "success")
+            flash("Usuario desasignado correctamente de la ventanilla", "success")
 
-    return redirigir_a_next("admin.ventanillas.tramites", id_ventanilla=id_ventanilla)
+    return redirigir_a_next("admin.ventanillas.usuarios", id_ventanilla=id_ventanilla)
