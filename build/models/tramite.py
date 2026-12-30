@@ -13,12 +13,6 @@ class Tramite(BaseModel):
     )
 
     name = db.Column(db.String(255), nullable=False)
-
-    id_ventanilla = db.Column(
-        db.Integer,
-        db.ForeignKey("ventanilla.id_ventanilla", ondelete="SET NULL"),
-        nullable=True
-    )
     
     requerimientos = db.Column(db.String(255), nullable = True)
     
@@ -40,11 +34,6 @@ class Tramite(BaseModel):
         "TicketTramite",
         back_populates="tramite",
         passive_deletes=True
-    )
-
-    ventanilla = db.relationship(
-        "Ventanilla",
-        back_populates="tramites"
     )
     
     atenciones = db.relationship(

@@ -110,9 +110,52 @@
         </strong>
     </div>
 
-    <a href="{{ url_for('auth.logout') }}" class="btn btn-logout">
-        Cerrar sesión
-    </a>
+    {% if usuario.ventanilla %}
+        <div class="nombre-ventanilla">{{ usuario.ventanilla.name }}</div>
+    {% else %}
+        <div class="nombre-ventanilla sin-ventanilla">Sin ventanilla asignada</div>
+    {% endif %}
+
+    <div class="header-acciones">
+        <details class="menu-tramites" id="menu-tramites">
+            <summary class="btn">
+                Trámites
+            </summary>
+
+            <div class="panel-tramites">
+                <h4>Mis trámites</h4>
+                {% if me_suplen %}
+                    <p class="aviso-suplido">
+                        Hoy te suple {{ me_suplen|join(", ") }}.
+                    </p>
+                {% endif %}
+                <ul>
+                    {% for nombre in mis_tramites %}
+                        <li>{{ nombre }}</li>
+                    {% else %}
+                        <li class="sin-datos">Sin trámites asignados</li>
+                    {% endfor %}
+                </ul>
+
+                {% if suplencias %}
+                    {% for s in suplencias %}
+                        <h4>Supliendo a {{ s.nombre }}</h4>
+                        <ul>
+                            {% for nombre in s.tramites %}
+                                <li>{{ nombre }}</li>
+                            {% else %}
+                                <li class="sin-datos">Sin trámites asignados</li>
+                            {% endfor %}
+                        </ul>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </details>
+
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-logout">
+            Cerrar sesión
+        </a>
+    </div>
 </header>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -390,6 +433,19 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
   
+<script>
+// Cierra el menú de trámites al hacer clic fuera o presionar Escape
+const menuTramites = document.getElementById("menu-tramites");
+
+document.addEventListener("click", (e) => {
+    if (!menuTramites.contains(e.target)) menuTramites.open = false;
+});
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") menuTramites.open = false;
+});
+</script>
+
 <audio id="sonido-asignado" preload="auto">
     <source src="{{ url_for('static', filename='sounds/notificacion.mp3') }}" type="audio/mpeg">
 </audio>

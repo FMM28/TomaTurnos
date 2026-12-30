@@ -15,4 +15,8 @@ class Ventanilla(BaseModel):
 
     area = db.relationship("Area", back_populates="ventanillas")
     atenciones = db.relationship("Atencion", back_populates="ventanilla")
-    tramites = db.relationship("Tramite", back_populates="ventanilla")
+    usuarios = db.relationship(
+        "Usuario",
+        back_populates="ventanilla",
+        passive_deletes=True
+    )

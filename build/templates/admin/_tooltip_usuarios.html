@@ -1,0 +1,53 @@
+{% macro tooltip_usuarios(usuarios, tip_id) %}
+    {% if usuarios %}
+        <span class="tip-wrap">
+            <button type="button" class="tip-trigger" aria-describedby="{{ tip_id }}">
+                {{ usuarios|length }} usuario{{ 's' if usuarios|length != 1 }}
+            </button>
+            <span class="tip-lista" id="{{ tip_id }}" role="tooltip" hidden>
+                {% for usuario in usuarios %}
+                    <span>{{ usuario.nombre }} {{ usuario.ap_paterno }}</span>
+                {% endfor %}
+            </span>
+        </span>
+    {% else %}
+        <span class="badge badge-available">Sin usuarios</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro tooltip_script() %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let abierta = null;
+    const cerrar = () => {
+        if (abierta) abierta.hidden = true;
+        abierta = null;
+    };
+
+    document.querySelectorAll('.tip-wrap').forEach(wrap => {
+        const boton = wrap.querySelector('.tip-trigger');
+        const lista = wrap.querySelector('.tip-lista');
+        const abrir = () => {
+            cerrar();
+            lista.hidden = false;
+            const b = boton.getBoundingClientRect();
+            const alto = lista.offsetHeight;
+            const arriba = b.bottom + alto > window.innerHeight && b.top > alto;
+            lista.style.top = `${arriba ? b.top - alto : b.bottom}px`;
+            lista.style.left = `${Math.max(8, Math.min(b.left, window.innerWidth - lista.offsetWidth - 8))}px`;
+            abierta = lista;
+        };
+
+        wrap.addEventListener('mouseenter', abrir);
+        wrap.addEventListener('mouseleave', cerrar);
+        boton.addEventListener('focus', abrir);
+        boton.addEventListener('blur', cerrar);
+        boton.addEventListener('click', abrir);
+    });
+
+    document.addEventListener('click', e => { if (!e.target.closest('.tip-wrap')) cerrar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+    window.addEventListener('scroll', e => { if (e.target !== abierta) cerrar(); }, true);
+});
+</script>
+{% endmacro %}
